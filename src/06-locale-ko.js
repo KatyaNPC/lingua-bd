@@ -14,6 +14,7 @@ registerLocale("ko", {
   "nav.health": "자체 점검",
   "health.intro": "Lingua의 모든 화면은 Discord DOM에 주입되며, 선택자가 깨져도 클라이언트가 죽지 않도록 실패는 조용히 처리됩니다. 이 페이지는 각 주입 지점이 지금 연결되어 있는지 보여줍니다.",
   "health.rerun": "다시 점검",
+  "health.repair": "다시 연결",
   "health.summary_ok": "모든 화면이 연결되어 있습니다.",
   "health.summary_missing": "화면 {count}개가 연결되지 않았습니다. 다음 점검이 통과할 때까지 해당 기능은 보이지 않습니다.",
   "health.bad": "없음",
@@ -126,6 +127,12 @@ registerLocale("ko", {
   "prefs.title": "설정",
   "prefs.ui_locale": "인터페이스 언어",
   "prefs.ui_locale_hint": "첫 실행 때 한 번만 감지하고 그 뒤로는 바꾸지 않습니다. 언제든 직접 변경할 수 있습니다.",
+  "bar.self": "번역",
+  "bar.self_hint": "내가 보내는 글을 번역할 언어.",
+
+  "bar.others": "타인 번역",
+  "bar.others_hint": "다른 사람의 메시지를 번역할 언어(보통 내 언어).",
+
   "bar.machine": "기계 번역",
   "bar.machine_hint": "켜면 모든 번역이 기계 번역이 되고 AI 번역은 꺼집니다.",
   "bar.placeholder": "여기에 내 문장을 입력…",

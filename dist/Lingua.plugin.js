@@ -2,7 +2,7 @@
  * @name Lingua
  * @author Lingua contributors
  * @description Lingua — an AI translation workbench for Discord, built as a BetterDiscord plugin.
- * @version 0.1.0
+ * @version 0.1.1
  * @source https://github.com/KatyaNPC/lingua-bd
  * @license MIT
  */
@@ -511,7 +511,7 @@ function languageLabel(code) {
 
 registerLocale("en", {
   "app.name": "Lingua",
-  "app.tagline": "AI translation workbench & cost console",
+  "app.tagline": "AI translation workbench",
   "nav.cost": "Usage",
   "nav.providers": "Providers & models",
   "nav.targets": "Translation targets",
@@ -521,6 +521,7 @@ registerLocale("en", {
 
   "health.intro": "Every Lingua surface is injected into Discord's DOM, and all of them fail silently by design so a broken selector can never crash the client. This page reports whether each one is attached right now.",
   "health.rerun": "Check again",
+  "health.repair": "Remount",
   "health.summary_ok": "Every surface is attached.",
   "health.summary_missing": "{count} surface(s) are not attached — those features stay invisible until a later check succeeds.",
   "health.bad": "MISS",
@@ -639,6 +640,12 @@ registerLocale("en", {
   "prefs.title": "Preferences",
   "prefs.ui_locale": "Interface language",
   "prefs.ui_locale_hint": "Detected once on first launch, then left alone. Change it any time.",
+  "bar.self": "Translate",
+  "bar.self_hint": "Language your own text is translated into.",
+
+  "bar.others": "Translate others",
+  "bar.others_hint": "Language other people's messages are translated into (usually your own).",
+
   "bar.machine": "Machine",
   "bar.machine_hint": "Routes every translation through a machine engine and disables AI translation.",
   "bar.placeholder": "Type your text…",
@@ -786,6 +793,7 @@ registerLocale("de", {
   "nav.health": "Selbsttest",
   "health.intro": "Alle Oberflächen von Lingua werden ins Discord-DOM injiziert und scheitern still, damit ein kaputter Selektor den Client nie abstürzen lässt. Diese Seite zeigt, welche Injektion gerade verbunden ist.",
   "health.rerun": "Erneut prüfen",
+  "health.repair": "Neu einhängen",
   "health.summary_ok": "Alle Oberflächen sind verbunden.",
   "health.summary_missing": "{count} Oberfläche(n) sind nicht verbunden — diese Funktionen bleiben unsichtbar, bis eine spätere Prüfung klappt.",
   "health.bad": "FEHLT",
@@ -898,6 +906,12 @@ registerLocale("de", {
   "prefs.title": "Einstellungen",
   "prefs.ui_locale": "Sprache der Oberfläche",
   "prefs.ui_locale_hint": "Wird beim ersten Start genau einmal erkannt und danach nicht mehr geändert. Jederzeit manuell anpassbar.",
+  "bar.self": "Übersetzen",
+  "bar.self_hint": "Sprache für deinen eigenen Text.",
+
+  "bar.others": "Andere übersetzen",
+  "bar.others_hint": "Sprache für Nachrichten anderer (normalerweise deine).",
+
   "bar.machine": "Maschine",
   "bar.machine_hint": "Schickt alle Übersetzungen an eine Maschinen-Engine und deaktiviert die KI-Übersetzung.",
   "bar.placeholder": "Eigenen Text eingeben…",
@@ -1034,6 +1048,7 @@ registerLocale("es", {
   "nav.health": "Autodiagnóstico",
   "health.intro": "Todas las superficies de Lingua se inyectan en el DOM de Discord y fallan de forma silenciosa para no tumbar el cliente. Esta página indica si cada punto de inyección está conectado ahora mismo.",
   "health.rerun": "Comprobar de nuevo",
+  "health.repair": "Volver a montar",
   "health.summary_ok": "Todas las superficies están conectadas.",
   "health.summary_missing": "{count} superficie(s) no están conectadas; esas funciones seguirán invisibles hasta que una comprobación posterior funcione.",
   "health.bad": "FALTA",
@@ -1146,6 +1161,12 @@ registerLocale("es", {
   "prefs.title": "Preferencias",
   "prefs.ui_locale": "Idioma de la interfaz",
   "prefs.ui_locale_hint": "Se detecta una sola vez al primer arranque y luego no se toca. Puedes cambiarlo cuando quieras.",
+  "bar.self": "Traducir",
+  "bar.self_hint": "Idioma al que se traduce tu texto.",
+
+  "bar.others": "Traducir otros",
+  "bar.others_hint": "Idioma de los mensajes ajenos (normalmente el tuyo).",
+
   "bar.machine": "Máquina",
   "bar.machine_hint": "Envía todas las traducciones a un motor automático y desactiva la traducción con IA.",
   "bar.placeholder": "Escribe tu texto…",
@@ -1282,6 +1303,7 @@ registerLocale("fr", {
   "nav.health": "Auto-diagnostic",
   "health.intro": "Toutes les surfaces de Lingua sont injectées dans le DOM de Discord et échouent en silence pour ne pas faire tomber le client. Cette page indique si chaque point d'injection est relié en ce moment.",
   "health.rerun": "Vérifier à nouveau",
+  "health.repair": "Remonter",
   "health.summary_ok": "Toutes les surfaces sont reliées.",
   "health.summary_missing": "{count} surface(s) ne sont pas reliées ; ces fonctions resteront invisibles jusqu'à une vérification réussie.",
   "health.bad": "ABSENT",
@@ -1394,6 +1416,12 @@ registerLocale("fr", {
   "prefs.title": "Préférences",
   "prefs.ui_locale": "Langue de l'interface",
   "prefs.ui_locale_hint": "Détectée une seule fois au premier lancement, puis laissée telle quelle. Modifiable à tout moment.",
+  "bar.self": "Traduire",
+  "bar.self_hint": "Langue de traduction de votre propre texte.",
+
+  "bar.others": "Traduire les autres",
+  "bar.others_hint": "Langue des messages des autres (la vôtre en général).",
+
   "bar.machine": "Machine",
   "bar.machine_hint": "Envoie toutes les traductions à un moteur automatique et désactive la traduction IA.",
   "bar.placeholder": "Saisissez votre texte…",
@@ -1530,6 +1558,7 @@ registerLocale("ja", {
   "nav.health": "セルフチェック",
   "health.intro": "Lingua の画面はすべて Discord の DOM に注入しており、セレクタが壊れてもクライアントを落とさないよう、失敗はすべて黙って行われます。このページは各注入点が今つながっているかを一覧にします。",
   "health.rerun": "再チェック",
+  "health.repair": "再マウント",
   "health.summary_ok": "すべての画面が接続されています。",
   "health.summary_missing": "{count} 個の画面が接続されていません。次にチェックが通るまで、その機能は表示されません。",
   "health.bad": "未検出",
@@ -1642,6 +1671,12 @@ registerLocale("ja", {
   "prefs.title": "設定",
   "prefs.ui_locale": "表示言語",
   "prefs.ui_locale_hint": "初回起動時に一度だけ判定し、それ以降は変更しません。いつでも手動で変えられます。",
+  "bar.self": "翻訳",
+  "bar.self_hint": "自分の文章を訳す言語。",
+
+  "bar.others": "他人を翻訳",
+  "bar.others_hint": "他の人のメッセージを訳す言語（ふつうは自分の言語）。",
+
   "bar.machine": "機械翻訳",
   "bar.machine_hint": "オンにするとすべての翻訳が機械翻訳になり、AI 翻訳は無効になります。",
   "bar.placeholder": "ここに自分の文を入力…",
@@ -1778,6 +1813,7 @@ registerLocale("ko", {
   "nav.health": "자체 점검",
   "health.intro": "Lingua의 모든 화면은 Discord DOM에 주입되며, 선택자가 깨져도 클라이언트가 죽지 않도록 실패는 조용히 처리됩니다. 이 페이지는 각 주입 지점이 지금 연결되어 있는지 보여줍니다.",
   "health.rerun": "다시 점검",
+  "health.repair": "다시 연결",
   "health.summary_ok": "모든 화면이 연결되어 있습니다.",
   "health.summary_missing": "화면 {count}개가 연결되지 않았습니다. 다음 점검이 통과할 때까지 해당 기능은 보이지 않습니다.",
   "health.bad": "없음",
@@ -1890,6 +1926,12 @@ registerLocale("ko", {
   "prefs.title": "설정",
   "prefs.ui_locale": "인터페이스 언어",
   "prefs.ui_locale_hint": "첫 실행 때 한 번만 감지하고 그 뒤로는 바꾸지 않습니다. 언제든 직접 변경할 수 있습니다.",
+  "bar.self": "번역",
+  "bar.self_hint": "내가 보내는 글을 번역할 언어.",
+
+  "bar.others": "타인 번역",
+  "bar.others_hint": "다른 사람의 메시지를 번역할 언어(보통 내 언어).",
+
   "bar.machine": "기계 번역",
   "bar.machine_hint": "켜면 모든 번역이 기계 번역이 되고 AI 번역은 꺼집니다.",
   "bar.placeholder": "여기에 내 문장을 입력…",
@@ -2026,6 +2068,7 @@ registerLocale("pt-BR", {
   "nav.health": "Autodiagnóstico",
   "health.intro": "Todas as superfícies do Lingua são injetadas no DOM do Discord e falham em silêncio para nunca derrubar o cliente. Esta página mostra se cada ponto de injeção está ligado agora.",
   "health.rerun": "Verificar de novo",
+  "health.repair": "Remontar",
   "health.summary_ok": "Todas as superfícies estão ligadas.",
   "health.summary_missing": "{count} superfície(s) sem ligação — essas funções continuam invisíveis até uma verificação posterior dar certo.",
   "health.bad": "FALTA",
@@ -2138,6 +2181,12 @@ registerLocale("pt-BR", {
   "prefs.title": "Preferências",
   "prefs.ui_locale": "Idioma da interface",
   "prefs.ui_locale_hint": "Detectado uma única vez no primeiro início e depois deixado como está. Dá para mudar quando quiser.",
+  "bar.self": "Traduzir",
+  "bar.self_hint": "Idioma para o qual seu próprio texto é traduzido.",
+
+  "bar.others": "Traduzir outros",
+  "bar.others_hint": "Idioma das mensagens dos outros (normalmente o seu).",
+
   "bar.machine": "Máquina",
   "bar.machine_hint": "Manda toda tradução para um motor automático e desliga a tradução com IA.",
   "bar.placeholder": "Digite seu texto…",
@@ -2274,6 +2323,7 @@ registerLocale("ru", {
   "nav.health": "Самопроверка",
   "health.intro": "Все элементы Lingua встраиваются в DOM Discord и при сбое молчат, чтобы не уронить клиент. Здесь видно, какой из них подключён прямо сейчас.",
   "health.rerun": "Проверить снова",
+  "health.repair": "Переподключить",
   "health.summary_ok": "Все элементы подключены.",
   "health.summary_missing": "{count} элемент(ов) не подключены — эти функции останутся невидимыми до следующей успешной проверки.",
   "health.bad": "НЕТ",
@@ -2386,6 +2436,12 @@ registerLocale("ru", {
   "prefs.title": "Настройки",
   "prefs.ui_locale": "Язык интерфейса",
   "prefs.ui_locale_hint": "Определяется один раз при первом запуске и больше не меняется. Можно поменять вручную в любой момент.",
+  "bar.self": "Перевод",
+  "bar.self_hint": "Язык, на который переводится ваш текст.",
+
+  "bar.others": "Перевод чужих",
+  "bar.others_hint": "Язык для сообщений других людей (обычно ваш).",
+
   "bar.machine": "Машинный",
   "bar.machine_hint": "Отправляет все переводы в машинный движок и отключает ИИ-перевод.",
   "bar.placeholder": "Введите свой текст…",
@@ -2512,7 +2568,7 @@ registerLocale("ru", {
 
 registerLocale("zh-CN", {
   "app.name": "Lingua",
-  "app.tagline": "AI 翻译工作台与成本控制台",
+  "app.tagline": "AI 翻译工作台",
   "nav.cost": "用量",
   "nav.providers": "服务商与模型",
   "nav.targets": "翻译目标",
@@ -2522,6 +2578,7 @@ registerLocale("zh-CN", {
 
   "health.intro": "Lingua 的所有界面都是注入进 Discord DOM 的，而且全部设计为失败即静默——选择器失效不能把客户端搞崩。这块页面就是把每个注入点当前是否命中列出来。",
   "health.rerun": "重新检测",
+  "health.repair": "重新挂载",
   "health.summary_ok": "所有界面都已挂载。",
   "health.summary_missing": "有 {count} 个界面没挂上——对应功能会一直不可见，直到下次检测通过。",
   "health.bad": "未命中",
@@ -2640,6 +2697,12 @@ registerLocale("zh-CN", {
   "prefs.title": "偏好设置",
   "prefs.ui_locale": "界面语言",
   "prefs.ui_locale_hint": "首次启动时自动检测一次，之后不再改动。随时可以手动修改。",
+  "bar.self": "翻译",
+  "bar.self_hint": "我发出去的文字译成哪种语言。",
+
+  "bar.others": "翻译他人",
+  "bar.others_hint": "别人的话译成哪种语言（通常是你自己的语言）。",
+
   "bar.machine": "机翻",
   "bar.machine_hint": "开启后所有翻译走机器翻译，AI 翻译被禁用。",
   "bar.placeholder": "在这里输入你的文字…",
@@ -2779,7 +2842,7 @@ registerLocale("zh-CN", {
 
 registerLocale("zh-TW", {
   "app.name": "Lingua",
-  "app.tagline": "AI 翻譯工作台與成本控制台",
+  "app.tagline": "AI 翻譯工作台",
   "nav.cost": "用量",
   "nav.providers": "服務商與模型",
   "nav.targets": "翻譯目標",
@@ -2789,6 +2852,7 @@ registerLocale("zh-TW", {
 
   "health.intro": "Lingua 的所有介面都是注入進 Discord DOM 的，而且全部設計成失敗即靜默——選擇器失效不能讓客戶端崩潰。這個頁面把每個注入點目前是否命中列出來。",
   "health.rerun": "重新檢查",
+  "health.repair": "重新掛載",
   "health.summary_ok": "所有介面都已掛載。",
   "health.summary_missing": "有 {count} 個介面沒掛上——對應功能會一直看不到，直到下次檢查通過。",
   "health.bad": "未命中",
@@ -2907,6 +2971,12 @@ registerLocale("zh-TW", {
   "prefs.title": "偏好設定",
   "prefs.ui_locale": "介面語言",
   "prefs.ui_locale_hint": "首次啟動時自動偵測一次，之後不再改動。隨時可以手動修改。",
+  "bar.self": "翻譯",
+  "bar.self_hint": "我送出的文字譯成哪種語言。",
+
+  "bar.others": "翻譯他人",
+  "bar.others_hint": "別人的話譯成哪種語言（通常是您自己的語言）。",
+
   "bar.machine": "機翻",
   "bar.machine_hint": "開啟後所有翻譯走機器翻譯，AI 翻譯被停用。",
   "bar.placeholder": "在這裡輸入你的文字…",
@@ -3224,6 +3294,8 @@ function defaultSettings() {
       sourceLang: "auto",
       targetLang: "en",
       targetLangDetected: false,
+      /** What other people's messages are translated into — the user's own language. */
+      incomingTargetLang: "",
       modelRef: null,
       showBackTranslation: true,
       backTranslationMode: "machine", // machine | ai
@@ -3661,9 +3733,31 @@ function normalizeUiLocale(raw) {
   return byLang || null;
 }
 
+/**
+ * Other people's messages are translated into the reader's own language.
+ * This is a separate setting from the outgoing target on purpose: a Chinese
+ * user reading English messages wants them in Chinese, while writing to an
+ * English speaker wants English out. One value cannot serve both.
+ */
+function ensureIncomingTargetLang() {
+  const settings = getSettings();
+  const current = settings.translate && settings.translate.incomingTargetLang;
+  if (current) return current;
+
+  const detected = defaultTargetLang();
+  saveSettings({ translate: { incomingTargetLang: detected } });
+  Log.info("incoming translation target set to", detected);
+  return detected;
+}
+
+/** Effective language for translating messages from other people. */
+function incomingTargetLang() {
+  const settings = getSettings();
+  return (settings.translate && settings.translate.incomingTargetLang) || defaultTargetLang();
+}
+
 /** The language a user of this client most likely wants translations in. */
-function defaultTargetLang() {
-  const locale = uiLocale();
+function defaultTargetLang() {  const locale = uiLocale();
   if (LANGUAGE_CODES.includes(locale)) return locale;
   const base = String(locale || "").split("-")[0];
   if (LANGUAGE_CODES.includes(base)) return base;
@@ -5177,6 +5271,7 @@ const LINGUA_CSS = `
 .lq-bar { background: var(--lq-brand); border-radius: 3px 3px 0 0; min-height: 2px; }
 .lq-bar-axis { display: flex; gap: 6px; margin-top: 6px; }
 .lq-bar-axis span { flex: 1; font-size: 10px; color: var(--lq-muted); text-align: center; min-width: 0; overflow: hidden; }
+.lq-bar-tag { font-size: 11px; color: var(--lq-muted); white-space: nowrap; flex: none; }
 
 .lq-dist-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .lq-dist-name { flex: 0 0 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lq-text); font-size: 13px; }
@@ -7256,9 +7351,8 @@ function PreferencesPage() {
           options: SUPPORTED_UI_LOCALES.map((code) => ({ value: code, label: languageLabel(code) })),
           onChange: (v) => {
             patch("uiLocale", v);
-            // The in-channel bar is plain DOM and keeps its old labels until
-            // it is rebuilt.
-            TranslateBar.rebuild();
+            // The bar is plain DOM; rebuild it now so its labels follow.
+            TranslateBar.refreshLanguage();
           },
         })
       ),
@@ -7319,7 +7413,6 @@ function PreferencesPage() {
         checked: mtIsEnabled(),
         onChange: (v) => {
           patch("mt.enabled", v);
-          TranslateBar.rebuild();
           UiBus.emit();
         },
       }),
@@ -7329,7 +7422,6 @@ function PreferencesPage() {
           options: MT_ENGINES.map((e) => ({ value: e.id, label: e.name })),
           onChange: (v) => {
             patch("mt.engine", v);
-            TranslateBar.rebuild();
             UiBus.emit();
           },
         })),
@@ -7527,8 +7619,8 @@ function collectHealth() {
   );
 
   /* --- context menu patches --- */
-  push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : t("health.missing"));
-  push("health.dom_menu", _menuObserver, _menuObserver ? "" : t("health.missing"));
+  push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : _contextMenuStatus || t("health.missing"));
+  push("health.dom_menu", _menuObserver, _menuObserver ? "" : _domMenuStatus || t("health.missing"));
 
   /* --- user area launcher --- */
   push("health.userarea_button", document.getElementById("lingua-userarea-btn"));
@@ -7553,7 +7645,7 @@ function collectHealth() {
   push(
     "health.target",
     true,
-    `${languageLabel(settings.translate.targetLang)}${
+    `${languageLabel(settings.translate.targetLang)} → ${languageLabel(incomingTargetLang())}${
       settings.translate.targetLangDetected ? "" : " · " + t("health.target_pending")
     }`
   );
@@ -7566,6 +7658,30 @@ function collectHealth() {
   return rows;
 }
 
+/** Re-run every installer whose surface is currently missing. */
+function repairSurfaces() {
+  const steps = [
+    () => installContextMenu(),
+    () => installDomMenuInjection(),
+    () => {
+      if (!document.querySelector(".lq-tool-btn[data-lingua]")) installToolbarButtons();
+    },
+    () => {
+      if (!document.querySelector(".lq-bar")) TranslateBar.install();
+    },
+    () => {
+      if (!document.getElementById("lingua-userarea-btn")) installUserAreaButton();
+    },
+  ];
+  for (const step of steps) {
+    try {
+      step();
+    } catch (err) {
+      Log.warn("remount failed", err);
+    }
+  }
+}
+
 function HealthPage() {
   const react = R();
   const [rows, setRows] = react.useState(() => collectHealth());
@@ -7576,6 +7692,12 @@ function HealthPage() {
     setCheckedAt(Date.now());
   };
 
+  const repair = () => {
+    repairSurfaces();
+    // Give the installers a moment to attach before reporting.
+    setTimeout(rerun, 400);
+  };
+
   const failing = rows.filter((r) => !r.ok).length;
 
   return h(
@@ -7583,9 +7705,14 @@ function HealthPage() {
     null,
     h(
       "div",
-      { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 } },
+      { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, gap: 12 } },
       h("div", { className: "lq-field-hint" }, t("health.intro")),
-      h(Btn, { size: "sm", variant: "secondary", onClick: rerun }, t("health.rerun"))
+      h(
+        "div",
+        { style: { display: "flex", gap: 8, flex: "none" } },
+        h(Btn, { size: "sm", variant: "primary", onClick: repair }, t("health.repair")),
+        h(Btn, { size: "sm", variant: "secondary", onClick: rerun }, t("health.rerun"))
+      )
     ),
 
     failing
@@ -8366,27 +8493,11 @@ const TranslateBar = {
   busy: false,
   lastResult: "",
 
-  /**
-   * Everything the bar shows at build time (labels, selected languages, the
-   * model list). If any of it changes — switching the interface language is
-   * the obvious case — the bar must be rebuilt, because it is raw DOM and
-   * does not re-render like the React pages do.
-   */
-  signature() {
-    const settings = getSettings();
-    return [
-      activeLocale(),
-      settings.translate.sourceLang,
-      settings.translate.targetLang,
-      settings.translate.modelRef || "",
-      mtIsEnabled() ? "mt" : "ai",
-      mtConfig().engine,
-    ].join("|");
-  },
-
   install() {
-    // install() may be called again by rebuild(); never leave the previous
-    // observer running.
+    // A stopped bar must never come back: an observer that survived a failed
+    // shutdown would re-inject it the moment Discord touches the DOM.
+    this.stopped = false;
+
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
@@ -8394,20 +8505,26 @@ const TranslateBar = {
 
     const ensure = () => {
       try {
+        if (this.stopped) return;
         if (!getSettings().translate.enabled) return;
         const editor = readEditorEl();
         if (!editor) return;
         const form = editor.closest("form");
         if (!form) return;
 
+        // If a bar is already there, leave it completely alone. Every kind of
+        // "keep it in sync" work here turned into a trap: touching the bar on
+        // each mutation closed open dropdowns, and rebuilding on a settings
+        // change made the controls jump while typing.
         const existing = form.querySelector(".lq-bar");
         if (existing) {
-          if (existing.dataset.sig !== this.signature()) {
-            existing.parentNode.removeChild(existing);
-            form.insertBefore(this.buildBar(), form.firstChild);
-            return;
-          }
-          this.syncMode(existing);
+          // Only the interface language forces a rebuild — every label is
+          // baked in at build time. Nothing else is touched here, so an open
+          // dropdown is never disturbed.
+          if (existing.dataset.locale === this.localeKey()) return;
+          const active = document.activeElement;
+          if (active && existing.contains(active)) return;
+          this.mount(form, existing);
           return;
         }
 
@@ -8422,18 +8539,50 @@ const TranslateBar = {
     this.observer.observe(document.body, { childList: true, subtree: true });
   },
 
-  /** Force a rebuild after a settings change that the bar cannot pick up. */
-  rebuild() {
-    document.querySelectorAll(".lq-bar").forEach((bar) => bar.parentNode && bar.parentNode.removeChild(bar));
-    this.install();
-  },
-
   uninstall() {
+    this.stopped = true;
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
     }
     document.querySelectorAll(".lq-bar").forEach((b) => b.parentNode && b.parentNode.removeChild(b));
+  },
+
+  /** Which interface language the current bar was built in. */
+  localeKey() {
+    return activeLocale();
+  },
+
+  /** Replace the bar, keeping whatever the user had typed into it. */
+  mount(form, existing) {
+    let keep = "";
+    if (existing) {
+      const field = existing.querySelector(".lq-bar-input");
+      keep = field ? field.value : "";
+      if (existing.parentNode) existing.parentNode.removeChild(existing);
+    }
+    const bar = this.buildBar();
+    form.insertBefore(bar, form.firstChild);
+    if (keep) {
+      const field = bar.querySelector(".lq-bar-input");
+      if (field) field.value = keep;
+    }
+  },
+
+  /**
+   * Rebuild right away after the interface language changed, unless the user
+   * is inside the bar (a dropdown open or text being typed) — then the
+   * background check picks it up later instead.
+   */
+  refreshLanguage() {
+    const editor = readEditorEl();
+    const form = editor ? editor.closest("form") : null;
+    if (!form) return;
+    const existing = form.querySelector(".lq-bar");
+    if (!existing) return;
+    const active = document.activeElement;
+    if (active && existing.contains(active)) return;
+    this.mount(form, existing);
   },
 
   /** Keep the AI-only controls in sync with the machine-translation switch. */
@@ -8442,10 +8591,14 @@ const TranslateBar = {
     const mtOn = mtIsEnabled();
     const toggle = bar.querySelector(".lq-bar-mt");
     const model = bar.querySelector(".lq-bar-model");
-    if (toggle) toggle.setAttribute("data-on", String(mtOn));
+    if (toggle) {
+      const next = String(mtOn);
+      if (toggle.getAttribute("data-on") !== next) toggle.setAttribute("data-on", next);
+    }
     if (model) {
-      model.style.display = mtOn ? "none" : "";
-      model.disabled = mtOn;
+      const display = mtOn ? "none" : "";
+      if (model.style.display !== display) model.style.display = display;
+      if (model.disabled !== mtOn) model.disabled = mtOn;
     }
   },
 
@@ -8453,11 +8606,12 @@ const TranslateBar = {
     const settings = getSettings();
     const bar = document.createElement("div");
     bar.className = "lq-bar lq-scope";
-    bar.dataset.sig = this.signature();
+    bar.dataset.locale = this.localeKey();
 
-    const makeSelect = (options, value, onChange, title) => {
+    const makeSelect = (options, value, onChange, title, role) => {
       const sel = document.createElement("select");
       sel.title = title || "";
+      if (role) sel.dataset.role = role;
       for (const opt of options) {
         const o = document.createElement("option");
         o.value = opt.value;
@@ -8482,38 +8636,29 @@ const TranslateBar = {
       saveSettings({ mt: { enabled: !mtIsEnabled() } });
       this.syncMode(bar);
       this.refreshStatus(bar);
-      // Keep the signature in step: the bar changed itself, so no rebuild.
-      bar.dataset.sig = this.signature();
     });
 
     /* ---- languages ---- */
-    const remember = () => {
-      bar.dataset.sig = this.signature();
-    };
-
     const sourceSelect = makeSelect(
       LANGUAGE_CODES.map((c) => ({ value: c, label: languageLabel(c) })),
       settings.translate.sourceLang,
-      (v) => {
-        saveSettings({ translate: { sourceLang: v } });
-        remember();
-      },
-      t("prefs.source_lang")
+      (v) => saveSettings({ translate: { sourceLang: v } }),
+      t("prefs.source_lang"),
+      "source"
     );
 
     const targetSelect = makeSelect(
       LANGUAGE_CODES.filter((c) => c !== "auto").map((c) => ({ value: c, label: languageLabel(c) })),
       settings.translate.targetLang,
-      (v) => {
-        saveSettings({ translate: { targetLang: v } });
-        remember();
-      },
-      t("prefs.target_lang")
+      (v) => saveSettings({ translate: { targetLang: v } }),
+      t("prefs.target_lang"),
+      "target"
     );
 
     const modelSelect = document.createElement("select");
     modelSelect.className = "lq-bar-model";
     modelSelect.title = t("prefs.default_model");
+    modelSelect.dataset.role = "model";
     modelSelect.appendChild(new Option("—", ""));
     for (const choice of listAllModelChoices()) {
       const opt = new Option(`${choice.provider.name} · ${choice.model.id}`, choice.ref);
@@ -8522,7 +8667,6 @@ const TranslateBar = {
     }
     modelSelect.addEventListener("change", () => {
       saveSettings({ translate: { modelRef: modelSelect.value || null } });
-      remember();
     });
 
     /* ---- my text ---- */
@@ -8590,9 +8734,31 @@ const TranslateBar = {
     back.className = "lq-bar-back";
     back.style.display = "none";
 
+    /* ---- what other people's messages are translated into ---- */
+    const selfTag = document.createElement("span");
+    selfTag.className = "lq-bar-tag";
+    selfTag.textContent = t("bar.self");
+    selfTag.title = t("bar.self_hint");
+
+    const incomingTag = document.createElement("span");
+    incomingTag.className = "lq-bar-tag";
+    incomingTag.textContent = t("bar.others");
+    incomingTag.title = t("bar.others_hint");
+
+    const incomingSelect = makeSelect(
+      LANGUAGE_CODES.filter((c) => c !== "auto").map((c) => ({ value: c, label: languageLabel(c) })),
+      incomingTargetLang(),
+      (v) => saveSettings({ translate: { incomingTargetLang: v } }),
+      t("bar.others_hint"),
+      "incoming"
+    );
+
     bar.appendChild(mtToggle);
     bar.appendChild(sourceSelect);
+    bar.appendChild(selfTag);
     bar.appendChild(targetSelect);
+    bar.appendChild(incomingTag);
+    bar.appendChild(incomingSelect);
     bar.appendChild(modelSelect);
     bar.appendChild(input);
     bar.appendChild(go);
@@ -8905,7 +9071,9 @@ const MessageTranslation = {
 /** One translation call, routed through machine translation when it is on. */
 async function translateMessageText(rawText, target) {
   const settings = getSettings();
-  const targetLang = settings.translate.targetLang;
+  // Messages from other people go into the reader's own language; the
+  // outgoing target is a different setting.
+  const targetLang = incomingTargetLang();
 
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
@@ -9500,9 +9668,17 @@ function locateMenuItemsArray(tree) {
 }
 
 let _contextMenuPatch = null;
+/** Why the context-menu patch is not active, for the self-check page. */
+let _contextMenuStatus = "";
 
 function installContextMenu() {
   if (_contextMenuPatch) return;
+
+  if (!BdApi.ContextMenu || typeof BdApi.ContextMenu.patch !== "function") {
+    _contextMenuStatus = "BetterDiscord exposes no ContextMenu API in this build";
+    Log.warn(_contextMenuStatus);
+    return;
+  }
 
   const callback = (retVal, props) => {
     try {
@@ -9588,7 +9764,9 @@ function installContextMenu() {
       callback,
       navKey: /message/i,
     };
+    _contextMenuStatus = "";
   } catch (err) {
+    _contextMenuStatus = err && err.message ? err.message : String(err);
     Log.warn("ContextMenu.patch unavailable", err);
   }
 }
@@ -9614,6 +9792,8 @@ function uninstallContextMenu() {
  * land correctly.
  */
 let _menuObserver = null;
+/** Why the DOM-level menu injection is not running, for the self-check page. */
+let _domMenuStatus = "";
 let _domMenuSeen = 0;
 let _lastInteractionAt = 0;
 
@@ -9718,8 +9898,14 @@ function scanForMenus() {
 
 function installDomMenuInjection() {
   if (_menuObserver) return;
-  _menuObserver = new MutationObserver(debounce(scanForMenus, 40));
-  _menuObserver.observe(document.body, { childList: true, subtree: true });
+  try {
+    _menuObserver = new MutationObserver(debounce(scanForMenus, 40));
+    _menuObserver.observe(document.body, { childList: true, subtree: true });
+    _domMenuStatus = "";
+  } catch (err) {
+    _domMenuStatus = err && err.message ? err.message : String(err);
+    Log.warn("menu observer failed", err);
+  }
 }
 
 function uninstallDomMenuInjection() {
@@ -9770,6 +9956,7 @@ class LinguaPlugin {  constructor(meta) {
       migrateLegacyDefaults();
       detectAndFreezeLocale();
       ensureTargetLangDefault();
+      ensureIncomingTargetLang();
       installUserAreaButton();
       installHotkey();
       installContextMenu();
@@ -9787,23 +9974,48 @@ class LinguaPlugin {  constructor(meta) {
   }
 
   stop() {
-    try {
-      ConsoleUI.hide();
-      ChatUI.hide();
-      TranslateBar.uninstall();
-      removeToolbarButtons();
-      MessageHoverBar.uninstall();
-      removeMessageBadges();
-      uninstallContextMenu();
-      uninstallDomMenuInjection();
-      removeUserAreaButton();
-      removeHotkey();
-      removeStyles();
-      this.started = false;
-      Log.info("stopped");
-    } catch (err) {
-      Log.error("stop failed", err);
+    // Each surface is removed on its own: one throwing must not strand the
+    // rest on screen, which is exactly how the translate bar survived a
+    // disable.
+    const steps = [
+      ["console", () => ConsoleUI.hide()],
+      ["assistant", () => ChatUI.hide()],
+      ["translation bar", () => TranslateBar.uninstall()],
+      ["toolbar buttons", () => removeToolbarButtons()],
+      ["hover control", () => MessageHoverBar.uninstall()],
+      ["message badges", () => removeMessageBadges()],
+      ["context menu", () => uninstallContextMenu()],
+      ["menu observer", () => uninstallDomMenuInjection()],
+      ["user area button", () => removeUserAreaButton()],
+      ["hotkey", () => removeHotkey()],
+      ["styles", () => removeStyles()],
+    ];
+
+    for (const [name, fn] of steps) {
+      try {
+        fn();
+      } catch (err) {
+        Log.warn(`stop: ${name} failed`, err);
+      }
     }
+
+    // Whatever the steps managed, nothing of ours may remain on screen.
+    const purge = () => {
+      try {
+        document
+          .querySelectorAll(
+            ".lq-bar, .lq-tool-btn[data-lingua], #lingua-msgbar, #lingua-userarea-btn, .lq-picker, .lq-badge-btn"
+          )
+          .forEach((el) => el.remove());
+      } catch {
+        /* ignore */
+      }
+    };
+    purge();
+    setTimeout(purge, 900);
+
+    this.started = false;
+    Log.info("stopped");
   }
 
   /** BetterDiscord's plugin settings panel: a launcher, not the console itself. */
@@ -9923,6 +10135,8 @@ LinguaPlugin.__debug = {
   engineOrder,
   defaultTargetLang,
   ensureTargetLangDefault,
+  ensureIncomingTargetLang,
+  incomingTargetLang,
   readChannelContext,
   formatChannelContext,
   collectionToArray,

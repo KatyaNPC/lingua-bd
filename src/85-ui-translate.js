@@ -146,27 +146,11 @@ const TranslateBar = {
   busy: false,
   lastResult: "",
 
-  /**
-   * Everything the bar shows at build time (labels, selected languages, the
-   * model list). If any of it changes — switching the interface language is
-   * the obvious case — the bar must be rebuilt, because it is raw DOM and
-   * does not re-render like the React pages do.
-   */
-  signature() {
-    const settings = getSettings();
-    return [
-      activeLocale(),
-      settings.translate.sourceLang,
-      settings.translate.targetLang,
-      settings.translate.modelRef || "",
-      mtIsEnabled() ? "mt" : "ai",
-      mtConfig().engine,
-    ].join("|");
-  },
-
   install() {
-    // install() may be called again by rebuild(); never leave the previous
-    // observer running.
+    // A stopped bar must never come back: an observer that survived a failed
+    // shutdown would re-inject it the moment Discord touches the DOM.
+    this.stopped = false;
+
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
@@ -174,20 +158,26 @@ const TranslateBar = {
 
     const ensure = () => {
       try {
+        if (this.stopped) return;
         if (!getSettings().translate.enabled) return;
         const editor = readEditorEl();
         if (!editor) return;
         const form = editor.closest("form");
         if (!form) return;
 
+        // If a bar is already there, leave it completely alone. Every kind of
+        // "keep it in sync" work here turned into a trap: touching the bar on
+        // each mutation closed open dropdowns, and rebuilding on a settings
+        // change made the controls jump while typing.
         const existing = form.querySelector(".lq-bar");
         if (existing) {
-          if (existing.dataset.sig !== this.signature()) {
-            existing.parentNode.removeChild(existing);
-            form.insertBefore(this.buildBar(), form.firstChild);
-            return;
-          }
-          this.syncMode(existing);
+          // Only the interface language forces a rebuild — every label is
+          // baked in at build time. Nothing else is touched here, so an open
+          // dropdown is never disturbed.
+          if (existing.dataset.locale === this.localeKey()) return;
+          const active = document.activeElement;
+          if (active && existing.contains(active)) return;
+          this.mount(form, existing);
           return;
         }
 
@@ -202,18 +192,50 @@ const TranslateBar = {
     this.observer.observe(document.body, { childList: true, subtree: true });
   },
 
-  /** Force a rebuild after a settings change that the bar cannot pick up. */
-  rebuild() {
-    document.querySelectorAll(".lq-bar").forEach((bar) => bar.parentNode && bar.parentNode.removeChild(bar));
-    this.install();
-  },
-
   uninstall() {
+    this.stopped = true;
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
     }
     document.querySelectorAll(".lq-bar").forEach((b) => b.parentNode && b.parentNode.removeChild(b));
+  },
+
+  /** Which interface language the current bar was built in. */
+  localeKey() {
+    return activeLocale();
+  },
+
+  /** Replace the bar, keeping whatever the user had typed into it. */
+  mount(form, existing) {
+    let keep = "";
+    if (existing) {
+      const field = existing.querySelector(".lq-bar-input");
+      keep = field ? field.value : "";
+      if (existing.parentNode) existing.parentNode.removeChild(existing);
+    }
+    const bar = this.buildBar();
+    form.insertBefore(bar, form.firstChild);
+    if (keep) {
+      const field = bar.querySelector(".lq-bar-input");
+      if (field) field.value = keep;
+    }
+  },
+
+  /**
+   * Rebuild right away after the interface language changed, unless the user
+   * is inside the bar (a dropdown open or text being typed) — then the
+   * background check picks it up later instead.
+   */
+  refreshLanguage() {
+    const editor = readEditorEl();
+    const form = editor ? editor.closest("form") : null;
+    if (!form) return;
+    const existing = form.querySelector(".lq-bar");
+    if (!existing) return;
+    const active = document.activeElement;
+    if (active && existing.contains(active)) return;
+    this.mount(form, existing);
   },
 
   /** Keep the AI-only controls in sync with the machine-translation switch. */
@@ -222,10 +244,14 @@ const TranslateBar = {
     const mtOn = mtIsEnabled();
     const toggle = bar.querySelector(".lq-bar-mt");
     const model = bar.querySelector(".lq-bar-model");
-    if (toggle) toggle.setAttribute("data-on", String(mtOn));
+    if (toggle) {
+      const next = String(mtOn);
+      if (toggle.getAttribute("data-on") !== next) toggle.setAttribute("data-on", next);
+    }
     if (model) {
-      model.style.display = mtOn ? "none" : "";
-      model.disabled = mtOn;
+      const display = mtOn ? "none" : "";
+      if (model.style.display !== display) model.style.display = display;
+      if (model.disabled !== mtOn) model.disabled = mtOn;
     }
   },
 
@@ -233,11 +259,12 @@ const TranslateBar = {
     const settings = getSettings();
     const bar = document.createElement("div");
     bar.className = "lq-bar lq-scope";
-    bar.dataset.sig = this.signature();
+    bar.dataset.locale = this.localeKey();
 
-    const makeSelect = (options, value, onChange, title) => {
+    const makeSelect = (options, value, onChange, title, role) => {
       const sel = document.createElement("select");
       sel.title = title || "";
+      if (role) sel.dataset.role = role;
       for (const opt of options) {
         const o = document.createElement("option");
         o.value = opt.value;
@@ -262,38 +289,29 @@ const TranslateBar = {
       saveSettings({ mt: { enabled: !mtIsEnabled() } });
       this.syncMode(bar);
       this.refreshStatus(bar);
-      // Keep the signature in step: the bar changed itself, so no rebuild.
-      bar.dataset.sig = this.signature();
     });
 
     /* ---- languages ---- */
-    const remember = () => {
-      bar.dataset.sig = this.signature();
-    };
-
     const sourceSelect = makeSelect(
       LANGUAGE_CODES.map((c) => ({ value: c, label: languageLabel(c) })),
       settings.translate.sourceLang,
-      (v) => {
-        saveSettings({ translate: { sourceLang: v } });
-        remember();
-      },
-      t("prefs.source_lang")
+      (v) => saveSettings({ translate: { sourceLang: v } }),
+      t("prefs.source_lang"),
+      "source"
     );
 
     const targetSelect = makeSelect(
       LANGUAGE_CODES.filter((c) => c !== "auto").map((c) => ({ value: c, label: languageLabel(c) })),
       settings.translate.targetLang,
-      (v) => {
-        saveSettings({ translate: { targetLang: v } });
-        remember();
-      },
-      t("prefs.target_lang")
+      (v) => saveSettings({ translate: { targetLang: v } }),
+      t("prefs.target_lang"),
+      "target"
     );
 
     const modelSelect = document.createElement("select");
     modelSelect.className = "lq-bar-model";
     modelSelect.title = t("prefs.default_model");
+    modelSelect.dataset.role = "model";
     modelSelect.appendChild(new Option("—", ""));
     for (const choice of listAllModelChoices()) {
       const opt = new Option(`${choice.provider.name} · ${choice.model.id}`, choice.ref);
@@ -302,7 +320,6 @@ const TranslateBar = {
     }
     modelSelect.addEventListener("change", () => {
       saveSettings({ translate: { modelRef: modelSelect.value || null } });
-      remember();
     });
 
     /* ---- my text ---- */
@@ -370,9 +387,31 @@ const TranslateBar = {
     back.className = "lq-bar-back";
     back.style.display = "none";
 
+    /* ---- what other people's messages are translated into ---- */
+    const selfTag = document.createElement("span");
+    selfTag.className = "lq-bar-tag";
+    selfTag.textContent = t("bar.self");
+    selfTag.title = t("bar.self_hint");
+
+    const incomingTag = document.createElement("span");
+    incomingTag.className = "lq-bar-tag";
+    incomingTag.textContent = t("bar.others");
+    incomingTag.title = t("bar.others_hint");
+
+    const incomingSelect = makeSelect(
+      LANGUAGE_CODES.filter((c) => c !== "auto").map((c) => ({ value: c, label: languageLabel(c) })),
+      incomingTargetLang(),
+      (v) => saveSettings({ translate: { incomingTargetLang: v } }),
+      t("bar.others_hint"),
+      "incoming"
+    );
+
     bar.appendChild(mtToggle);
     bar.appendChild(sourceSelect);
+    bar.appendChild(selfTag);
     bar.appendChild(targetSelect);
+    bar.appendChild(incomingTag);
+    bar.appendChild(incomingSelect);
     bar.appendChild(modelSelect);
     bar.appendChild(input);
     bar.appendChild(go);

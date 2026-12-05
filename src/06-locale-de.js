@@ -14,6 +14,7 @@ registerLocale("de", {
   "nav.health": "Selbsttest",
   "health.intro": "Alle Oberflächen von Lingua werden ins Discord-DOM injiziert und scheitern still, damit ein kaputter Selektor den Client nie abstürzen lässt. Diese Seite zeigt, welche Injektion gerade verbunden ist.",
   "health.rerun": "Erneut prüfen",
+  "health.repair": "Neu einhängen",
   "health.summary_ok": "Alle Oberflächen sind verbunden.",
   "health.summary_missing": "{count} Oberfläche(n) sind nicht verbunden — diese Funktionen bleiben unsichtbar, bis eine spätere Prüfung klappt.",
   "health.bad": "FEHLT",
@@ -126,6 +127,12 @@ registerLocale("de", {
   "prefs.title": "Einstellungen",
   "prefs.ui_locale": "Sprache der Oberfläche",
   "prefs.ui_locale_hint": "Wird beim ersten Start genau einmal erkannt und danach nicht mehr geändert. Jederzeit manuell anpassbar.",
+  "bar.self": "Übersetzen",
+  "bar.self_hint": "Sprache für deinen eigenen Text.",
+
+  "bar.others": "Andere übersetzen",
+  "bar.others_hint": "Sprache für Nachrichten anderer (normalerweise deine).",
+
   "bar.machine": "Maschine",
   "bar.machine_hint": "Schickt alle Übersetzungen an eine Maschinen-Engine und deaktiviert die KI-Übersetzung.",
   "bar.placeholder": "Eigenen Text eingeben…",

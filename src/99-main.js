@@ -36,6 +36,7 @@ class LinguaPlugin {  constructor(meta) {
       migrateLegacyDefaults();
       detectAndFreezeLocale();
       ensureTargetLangDefault();
+      ensureIncomingTargetLang();
       installUserAreaButton();
       installHotkey();
       installContextMenu();
@@ -53,23 +54,48 @@ class LinguaPlugin {  constructor(meta) {
   }
 
   stop() {
-    try {
-      ConsoleUI.hide();
-      ChatUI.hide();
-      TranslateBar.uninstall();
-      removeToolbarButtons();
-      MessageHoverBar.uninstall();
-      removeMessageBadges();
-      uninstallContextMenu();
-      uninstallDomMenuInjection();
-      removeUserAreaButton();
-      removeHotkey();
-      removeStyles();
-      this.started = false;
-      Log.info("stopped");
-    } catch (err) {
-      Log.error("stop failed", err);
+    // Each surface is removed on its own: one throwing must not strand the
+    // rest on screen, which is exactly how the translate bar survived a
+    // disable.
+    const steps = [
+      ["console", () => ConsoleUI.hide()],
+      ["assistant", () => ChatUI.hide()],
+      ["translation bar", () => TranslateBar.uninstall()],
+      ["toolbar buttons", () => removeToolbarButtons()],
+      ["hover control", () => MessageHoverBar.uninstall()],
+      ["message badges", () => removeMessageBadges()],
+      ["context menu", () => uninstallContextMenu()],
+      ["menu observer", () => uninstallDomMenuInjection()],
+      ["user area button", () => removeUserAreaButton()],
+      ["hotkey", () => removeHotkey()],
+      ["styles", () => removeStyles()],
+    ];
+
+    for (const [name, fn] of steps) {
+      try {
+        fn();
+      } catch (err) {
+        Log.warn(`stop: ${name} failed`, err);
+      }
     }
+
+    // Whatever the steps managed, nothing of ours may remain on screen.
+    const purge = () => {
+      try {
+        document
+          .querySelectorAll(
+            ".lq-bar, .lq-tool-btn[data-lingua], #lingua-msgbar, #lingua-userarea-btn, .lq-picker, .lq-badge-btn"
+          )
+          .forEach((el) => el.remove());
+      } catch {
+        /* ignore */
+      }
+    };
+    purge();
+    setTimeout(purge, 900);
+
+    this.started = false;
+    Log.info("stopped");
   }
 
   /** BetterDiscord's plugin settings panel: a launcher, not the console itself. */
@@ -189,6 +215,8 @@ LinguaPlugin.__debug = {
   engineOrder,
   defaultTargetLang,
   ensureTargetLangDefault,
+  ensureIncomingTargetLang,
+  incomingTargetLang,
   readChannelContext,
   formatChannelContext,
   collectionToArray,

@@ -1,6 +1,6 @@
 {
   "name": "lingua-bd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Lingua — an AI translation workbench for Discord, built as a BetterDiscord plugin.",
   "author": "Lingua contributors",

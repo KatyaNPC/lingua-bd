@@ -217,7 +217,9 @@ const MessageTranslation = {
 /** One translation call, routed through machine translation when it is on. */
 async function translateMessageText(rawText, target) {
   const settings = getSettings();
-  const targetLang = settings.translate.targetLang;
+  // Messages from other people go into the reader's own language; the
+  // outgoing target is a different setting.
+  const targetLang = incomingTargetLang();
 
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
@@ -812,9 +814,17 @@ function locateMenuItemsArray(tree) {
 }
 
 let _contextMenuPatch = null;
+/** Why the context-menu patch is not active, for the self-check page. */
+let _contextMenuStatus = "";
 
 function installContextMenu() {
   if (_contextMenuPatch) return;
+
+  if (!BdApi.ContextMenu || typeof BdApi.ContextMenu.patch !== "function") {
+    _contextMenuStatus = "BetterDiscord exposes no ContextMenu API in this build";
+    Log.warn(_contextMenuStatus);
+    return;
+  }
 
   const callback = (retVal, props) => {
     try {
@@ -900,7 +910,9 @@ function installContextMenu() {
       callback,
       navKey: /message/i,
     };
+    _contextMenuStatus = "";
   } catch (err) {
+    _contextMenuStatus = err && err.message ? err.message : String(err);
     Log.warn("ContextMenu.patch unavailable", err);
   }
 }
@@ -926,6 +938,8 @@ function uninstallContextMenu() {
  * land correctly.
  */
 let _menuObserver = null;
+/** Why the DOM-level menu injection is not running, for the self-check page. */
+let _domMenuStatus = "";
 let _domMenuSeen = 0;
 let _lastInteractionAt = 0;
 
@@ -1030,8 +1044,14 @@ function scanForMenus() {
 
 function installDomMenuInjection() {
   if (_menuObserver) return;
-  _menuObserver = new MutationObserver(debounce(scanForMenus, 40));
-  _menuObserver.observe(document.body, { childList: true, subtree: true });
+  try {
+    _menuObserver = new MutationObserver(debounce(scanForMenus, 40));
+    _menuObserver.observe(document.body, { childList: true, subtree: true });
+    _domMenuStatus = "";
+  } catch (err) {
+    _domMenuStatus = err && err.message ? err.message : String(err);
+    Log.warn("menu observer failed", err);
+  }
 }
 
 function uninstallDomMenuInjection() {

@@ -4,7 +4,7 @@
 
 registerLocale("zh-CN", {
   "app.name": "Lingua",
-  "app.tagline": "AI 翻译工作台与成本控制台",
+  "app.tagline": "AI 翻译工作台",
   "nav.cost": "用量",
   "nav.providers": "服务商与模型",
   "nav.targets": "翻译目标",
@@ -14,6 +14,7 @@ registerLocale("zh-CN", {
 
   "health.intro": "Lingua 的所有界面都是注入进 Discord DOM 的，而且全部设计为失败即静默——选择器失效不能把客户端搞崩。这块页面就是把每个注入点当前是否命中列出来。",
   "health.rerun": "重新检测",
+  "health.repair": "重新挂载",
   "health.summary_ok": "所有界面都已挂载。",
   "health.summary_missing": "有 {count} 个界面没挂上——对应功能会一直不可见，直到下次检测通过。",
   "health.bad": "未命中",
@@ -132,6 +133,12 @@ registerLocale("zh-CN", {
   "prefs.title": "偏好设置",
   "prefs.ui_locale": "界面语言",
   "prefs.ui_locale_hint": "首次启动时自动检测一次，之后不再改动。随时可以手动修改。",
+  "bar.self": "翻译",
+  "bar.self_hint": "我发出去的文字译成哪种语言。",
+
+  "bar.others": "翻译他人",
+  "bar.others_hint": "别人的话译成哪种语言（通常是你自己的语言）。",
+
   "bar.machine": "机翻",
   "bar.machine_hint": "开启后所有翻译走机器翻译，AI 翻译被禁用。",
   "bar.placeholder": "在这里输入你的文字…",

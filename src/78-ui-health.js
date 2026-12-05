@@ -25,8 +25,8 @@ function collectHealth() {
   );
 
   /* --- context menu patches --- */
-  push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : t("health.missing"));
-  push("health.dom_menu", _menuObserver, _menuObserver ? "" : t("health.missing"));
+  push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : _contextMenuStatus || t("health.missing"));
+  push("health.dom_menu", _menuObserver, _menuObserver ? "" : _domMenuStatus || t("health.missing"));
 
   /* --- user area launcher --- */
   push("health.userarea_button", document.getElementById("lingua-userarea-btn"));
@@ -51,7 +51,7 @@ function collectHealth() {
   push(
     "health.target",
     true,
-    `${languageLabel(settings.translate.targetLang)}${
+    `${languageLabel(settings.translate.targetLang)} → ${languageLabel(incomingTargetLang())}${
       settings.translate.targetLangDetected ? "" : " · " + t("health.target_pending")
     }`
   );
@@ -64,6 +64,30 @@ function collectHealth() {
   return rows;
 }
 
+/** Re-run every installer whose surface is currently missing. */
+function repairSurfaces() {
+  const steps = [
+    () => installContextMenu(),
+    () => installDomMenuInjection(),
+    () => {
+      if (!document.querySelector(".lq-tool-btn[data-lingua]")) installToolbarButtons();
+    },
+    () => {
+      if (!document.querySelector(".lq-bar")) TranslateBar.install();
+    },
+    () => {
+      if (!document.getElementById("lingua-userarea-btn")) installUserAreaButton();
+    },
+  ];
+  for (const step of steps) {
+    try {
+      step();
+    } catch (err) {
+      Log.warn("remount failed", err);
+    }
+  }
+}
+
 function HealthPage() {
   const react = R();
   const [rows, setRows] = react.useState(() => collectHealth());
@@ -74,6 +98,12 @@ function HealthPage() {
     setCheckedAt(Date.now());
   };
 
+  const repair = () => {
+    repairSurfaces();
+    // Give the installers a moment to attach before reporting.
+    setTimeout(rerun, 400);
+  };
+
   const failing = rows.filter((r) => !r.ok).length;
 
   return h(
@@ -81,9 +111,14 @@ function HealthPage() {
     null,
     h(
       "div",
-      { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 } },
+      { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, gap: 12 } },
       h("div", { className: "lq-field-hint" }, t("health.intro")),
-      h(Btn, { size: "sm", variant: "secondary", onClick: rerun }, t("health.rerun"))
+      h(
+        "div",
+        { style: { display: "flex", gap: 8, flex: "none" } },
+        h(Btn, { size: "sm", variant: "primary", onClick: repair }, t("health.repair")),
+        h(Btn, { size: "sm", variant: "secondary", onClick: rerun }, t("health.rerun"))
+      )
     ),
 
     failing

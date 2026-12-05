@@ -443,6 +443,18 @@ test("a manually chosen target language survives the upgrade", () => {
   eq(D.getSettings().translate.targetLang, "fr");
 });
 
+test("messages from others default into the reader's own language", () => {
+  D.saveSettings({ uiLocale: "zh-CN", localeDetected: true, translate: { incomingTargetLang: "" } });
+  eq(D.incomingTargetLang(), "zh-CN");
+
+  // deliberately different from the outgoing target
+  D.saveSettings({ translate: { targetLang: "en" } });
+  eq(D.incomingTargetLang(), "zh-CN");
+
+  D.saveSettings({ translate: { incomingTargetLang: "ja" } });
+  eq(D.incomingTargetLang(), "ja");
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

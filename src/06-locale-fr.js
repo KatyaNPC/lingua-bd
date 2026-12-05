@@ -14,6 +14,7 @@ registerLocale("fr", {
   "nav.health": "Auto-diagnostic",
   "health.intro": "Toutes les surfaces de Lingua sont injectées dans le DOM de Discord et échouent en silence pour ne pas faire tomber le client. Cette page indique si chaque point d'injection est relié en ce moment.",
   "health.rerun": "Vérifier à nouveau",
+  "health.repair": "Remonter",
   "health.summary_ok": "Toutes les surfaces sont reliées.",
   "health.summary_missing": "{count} surface(s) ne sont pas reliées ; ces fonctions resteront invisibles jusqu'à une vérification réussie.",
   "health.bad": "ABSENT",
@@ -126,6 +127,12 @@ registerLocale("fr", {
   "prefs.title": "Préférences",
   "prefs.ui_locale": "Langue de l'interface",
   "prefs.ui_locale_hint": "Détectée une seule fois au premier lancement, puis laissée telle quelle. Modifiable à tout moment.",
+  "bar.self": "Traduire",
+  "bar.self_hint": "Langue de traduction de votre propre texte.",
+
+  "bar.others": "Traduire les autres",
+  "bar.others_hint": "Langue des messages des autres (la vôtre en général).",
+
   "bar.machine": "Machine",
   "bar.machine_hint": "Envoie toutes les traductions à un moteur automatique et désactive la traduction IA.",
   "bar.placeholder": "Saisissez votre texte…",

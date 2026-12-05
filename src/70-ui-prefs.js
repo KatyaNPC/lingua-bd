@@ -32,9 +32,8 @@ function PreferencesPage() {
           options: SUPPORTED_UI_LOCALES.map((code) => ({ value: code, label: languageLabel(code) })),
           onChange: (v) => {
             patch("uiLocale", v);
-            // The in-channel bar is plain DOM and keeps its old labels until
-            // it is rebuilt.
-            TranslateBar.rebuild();
+            // The bar is plain DOM; rebuild it now so its labels follow.
+            TranslateBar.refreshLanguage();
           },
         })
       ),
@@ -95,7 +94,6 @@ function PreferencesPage() {
         checked: mtIsEnabled(),
         onChange: (v) => {
           patch("mt.enabled", v);
-          TranslateBar.rebuild();
           UiBus.emit();
         },
       }),
@@ -105,7 +103,6 @@ function PreferencesPage() {
           options: MT_ENGINES.map((e) => ({ value: e.id, label: e.name })),
           onChange: (v) => {
             patch("mt.engine", v);
-            TranslateBar.rebuild();
             UiBus.emit();
           },
         })),

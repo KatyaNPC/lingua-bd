@@ -72,6 +72,8 @@ function defaultSettings() {
       sourceLang: "auto",
       targetLang: "en",
       targetLangDetected: false,
+      /** What other people's messages are translated into — the user's own language. */
+      incomingTargetLang: "",
       modelRef: null,
       showBackTranslation: true,
       backTranslationMode: "machine", // machine | ai
@@ -509,9 +511,31 @@ function normalizeUiLocale(raw) {
   return byLang || null;
 }
 
+/**
+ * Other people's messages are translated into the reader's own language.
+ * This is a separate setting from the outgoing target on purpose: a Chinese
+ * user reading English messages wants them in Chinese, while writing to an
+ * English speaker wants English out. One value cannot serve both.
+ */
+function ensureIncomingTargetLang() {
+  const settings = getSettings();
+  const current = settings.translate && settings.translate.incomingTargetLang;
+  if (current) return current;
+
+  const detected = defaultTargetLang();
+  saveSettings({ translate: { incomingTargetLang: detected } });
+  Log.info("incoming translation target set to", detected);
+  return detected;
+}
+
+/** Effective language for translating messages from other people. */
+function incomingTargetLang() {
+  const settings = getSettings();
+  return (settings.translate && settings.translate.incomingTargetLang) || defaultTargetLang();
+}
+
 /** The language a user of this client most likely wants translations in. */
-function defaultTargetLang() {
-  const locale = uiLocale();
+function defaultTargetLang() {  const locale = uiLocale();
   if (LANGUAGE_CODES.includes(locale)) return locale;
   const base = String(locale || "").split("-")[0];
   if (LANGUAGE_CODES.includes(base)) return base;

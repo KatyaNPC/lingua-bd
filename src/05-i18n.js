@@ -54,7 +54,7 @@ function languageLabel(code) {
 
 registerLocale("en", {
   "app.name": "Lingua",
-  "app.tagline": "AI translation workbench & cost console",
+  "app.tagline": "AI translation workbench",
   "nav.cost": "Usage",
   "nav.providers": "Providers & models",
   "nav.targets": "Translation targets",
@@ -64,6 +64,7 @@ registerLocale("en", {
 
   "health.intro": "Every Lingua surface is injected into Discord's DOM, and all of them fail silently by design so a broken selector can never crash the client. This page reports whether each one is attached right now.",
   "health.rerun": "Check again",
+  "health.repair": "Remount",
   "health.summary_ok": "Every surface is attached.",
   "health.summary_missing": "{count} surface(s) are not attached — those features stay invisible until a later check succeeds.",
   "health.bad": "MISS",
@@ -182,6 +183,12 @@ registerLocale("en", {
   "prefs.title": "Preferences",
   "prefs.ui_locale": "Interface language",
   "prefs.ui_locale_hint": "Detected once on first launch, then left alone. Change it any time.",
+  "bar.self": "Translate",
+  "bar.self_hint": "Language your own text is translated into.",
+
+  "bar.others": "Translate others",
+  "bar.others_hint": "Language other people's messages are translated into (usually your own).",
+
   "bar.machine": "Machine",
   "bar.machine_hint": "Routes every translation through a machine engine and disables AI translation.",
   "bar.placeholder": "Type your text…",

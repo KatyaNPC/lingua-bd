@@ -14,6 +14,7 @@ registerLocale("ja", {
   "nav.health": "セルフチェック",
   "health.intro": "Lingua の画面はすべて Discord の DOM に注入しており、セレクタが壊れてもクライアントを落とさないよう、失敗はすべて黙って行われます。このページは各注入点が今つながっているかを一覧にします。",
   "health.rerun": "再チェック",
+  "health.repair": "再マウント",
   "health.summary_ok": "すべての画面が接続されています。",
   "health.summary_missing": "{count} 個の画面が接続されていません。次にチェックが通るまで、その機能は表示されません。",
   "health.bad": "未検出",
@@ -126,6 +127,12 @@ registerLocale("ja", {
   "prefs.title": "設定",
   "prefs.ui_locale": "表示言語",
   "prefs.ui_locale_hint": "初回起動時に一度だけ判定し、それ以降は変更しません。いつでも手動で変えられます。",
+  "bar.self": "翻訳",
+  "bar.self_hint": "自分の文章を訳す言語。",
+
+  "bar.others": "他人を翻訳",
+  "bar.others_hint": "他の人のメッセージを訳す言語（ふつうは自分の言語）。",
+
   "bar.machine": "機械翻訳",
   "bar.machine_hint": "オンにするとすべての翻訳が機械翻訳になり、AI 翻訳は無効になります。",
   "bar.placeholder": "ここに自分の文を入力…",

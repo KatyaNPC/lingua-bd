@@ -162,6 +162,7 @@ const LINGUA_CSS = `
 .lq-bar { background: var(--lq-brand); border-radius: 3px 3px 0 0; min-height: 2px; }
 .lq-bar-axis { display: flex; gap: 6px; margin-top: 6px; }
 .lq-bar-axis span { flex: 1; font-size: 10px; color: var(--lq-muted); text-align: center; min-width: 0; overflow: hidden; }
+.lq-bar-tag { font-size: 11px; color: var(--lq-muted); white-space: nowrap; flex: none; }
 
 .lq-dist-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .lq-dist-name { flex: 0 0 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lq-text); font-size: 13px; }
