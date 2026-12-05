@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+![Lingua — 把 Discord 变成翻译工作台](promo/lingua-banner.png)
+
 AI translation for Discord, packaged as a single BetterDiscord plugin — with
 a usage log instead of a fake invoice.
 

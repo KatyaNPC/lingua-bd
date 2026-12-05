@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #0a0d12; }
+  .stage {
+    position: relative; width: 100vw; height: 50vw; overflow: hidden;
+    background: #0a0d12; color: #e8edf5;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .glow-a, .glow-b { position: absolute; border-radius: 50%; filter: blur(9vw); opacity: .55; }
+  .glow-a { width: 48vw; height: 48vw; left: -14vw; top: -20vw; background: #4f46e5; }
+  .glow-b { width: 44vw; height: 44vw; right: -12vw; bottom: -22vw; background: #0d9488; }
+  .grid {
+    position: absolute; inset: 0; opacity: .17;
+    background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px);
+    background-size: 3.7vw 3.7vw;
+  }
+  .wrap { position: relative; height: 100%; padding: 4.2vw 4.8vw 3.4vw; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 1.1vw; }
+  .mark {
+    width: 3.7vw; height: 3.7vw; border-radius: 1vw;
+    background: linear-gradient(145deg, #6ee7b7, #3b82f6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2vw; font-weight: 700; color: #06121a;
+  }
+  .brand { font-size: 1.45vw; letter-spacing: .16em; text-transform: uppercase; color: #9fb0c9; font-weight: 600; }
+  h1 { margin-top: 2.9vw; font-size: 5.4vw; line-height: 1.14; font-weight: 800; letter-spacing: -0.12vw; color: #f4f8ff; }
+  h1 .accent {
+    display: block;
+    background: linear-gradient(100deg, #9fe8d2 8%, #8ab4ff 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin-top: 1.2vw; font-size: 1.5vw; color: #8fa3bd; }
+  .bottom { margin-top: auto; }
+  .pills { display: flex; flex-wrap: wrap; gap: .65vw; }
+  .pill {
+    font-size: 1.05vw; padding: .58vw 1vw; border-radius: 99vw;
+    border: 1px solid #ffffff1f; background: #ffffff0a; color: #cfe0f5;
+  }
+  .foot { margin-top: 1.5vw; display: flex; align-items: center; gap: 1vw; font-size: .95vw; color: #7f93ad; }
+  .foot .url { color: #6ee7b7; font-family: Consolas, monospace; }
+  .dot { width: .3vw; height: .3vw; border-radius: 50%; background: #3b4a60; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="glow-a"></div><div class="glow-b"></div><div class="grid"></div>
+    <div class="wrap">
+      <div class="top">
+        <div class="mark">L</div>
+        <div class="brand">Lingua · BetterDiscord Plugin</div>
+      </div>
+      <h1>把 Discord 变成<span class="accent">翻译工作台</span></h1>
+      <div class="sub">就地翻译 · 发送前回译 · 机翻与 AI 双模式 · 用量看得见</div>
+      <div class="bottom">
+        <div class="pills">
+          <span class="pill">悬停即译，原文一键还原</span>
+          <span class="pill">可定制翻译风格</span>
+          <span class="pill">免费机翻自动降级</span>
+          <span class="pill">token 级用量账本</span>
+          <span class="pill">自检页</span>
+          <span class="pill">10 种界面语言</span>
+        </div>
+        <div class="foot">
+          <span class="url">github.com/KatyaNPC/lingua-bd</span>
+          <span class="dot"></span><span>MIT 许可</span>
+          <span class="dot"></span><span>修改客户端有风险，风险自负</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
