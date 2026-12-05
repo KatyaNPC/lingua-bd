@@ -455,6 +455,15 @@ test("messages from others default into the reader's own language", () => {
   eq(D.incomingTargetLang(), "ja");
 });
 
+test("a cached translation is never reused across engines or languages", () => {
+  const cache = D.TranslationCache;
+  cache.set("t-literal", "hello", "机翻结果", "mt:mymemory:zh-CN");
+
+  eq(cache.get("t-literal", "hello", "mt:mymemory:zh-CN"), "机翻结果");
+  eq(cache.get("t-literal", "hello", "ai:openai:gpt-4o:zh-CN"), null);
+  eq(cache.get("t-literal", "hello", "mt:mymemory:ja"), null);
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

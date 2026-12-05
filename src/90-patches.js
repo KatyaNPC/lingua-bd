@@ -15,8 +15,31 @@
 
 /* ---------------- DOM helpers ---------------- */
 
+/**
+ * The body element of a message row.
+ *
+ * A reply row contains the referenced message's content too, and that preview
+ * also carries a `message-content-*` id — and comes first in DOM order. Taking
+ * the first match translated the message being replied to instead of the
+ * reply itself, so pick the one whose id belongs to this row.
+ */
 function messageContentNode(node) {
-  return node ? node.querySelector('[id^="message-content-"]') : null;
+  if (!node) return null;
+
+  const candidates = Array.from(node.querySelectorAll('[id^="message-content-"]'));
+  if (!candidates.length) return null;
+
+  const messageId = (String(node.id || "").match(/(\d{15,25})$/) || [])[1];
+  if (messageId) {
+    const exact = candidates.find((el) => el.id === "message-content-" + messageId);
+    if (exact) return exact;
+  }
+
+  // Fallback: skip anything living inside a reply preview.
+  const outside = candidates.find(
+    (el) => !el.closest('[id^="message-reply-context-"], [class*="repliedMessage_"], [class*="replyContext"]')
+  );
+  return outside || candidates[candidates.length - 1];
 }
 
 /** Plain text of a message, with our injected controls stripped out. */
@@ -63,12 +86,17 @@ const TranslationCache = {
   map: new Map(),
   MAX: 400,
 
-  key(targetId, text) {
-    return String(targetId) + "\u001f" + String(text);
+  /**
+   * A cached translation is only valid for the same engine and language.
+   * Keying on target + text alone made a machine translation come back when
+   * the user asked the AI, and vice versa.
+   */
+  key(targetId, text, variant) {
+    return String(variant || "") + "\u001f" + String(targetId) + "\u001f" + String(text);
   },
 
-  get(targetId, text) {
-    const key = this.key(targetId, text);
+  get(targetId, text, variant) {
+    const key = this.key(targetId, text, variant);
     if (!this.map.has(key)) return null;
     const value = this.map.get(key);
     // refresh recency
@@ -77,8 +105,8 @@ const TranslationCache = {
     return value;
   },
 
-  set(targetId, text, value) {
-    const key = this.key(targetId, text);
+  set(targetId, text, value, variant) {
+    const key = this.key(targetId, text, variant);
     this.map.set(key, value);
     while (this.map.size > this.MAX) {
       const oldest = this.map.keys().next().value;
@@ -175,7 +203,8 @@ const MessageTranslation = {
     const entry = this.saved.get(content) || { originalHTML: content.innerHTML };
 
     // Cache hit: no request, no cost, no flash of "translating".
-    const cached = TranslationCache.get(target.id, raw);
+    const variant = translationVariant();
+    const cached = TranslationCache.get(target.id, raw, variant);
     if (cached) {
       this.apply(li, content, entry, cached);
       syncMessageBadge(li);
@@ -201,7 +230,7 @@ const MessageTranslation = {
         return;
       }
 
-      TranslationCache.set(target.id, raw, translated);
+      TranslationCache.set(target.id, raw, translated, variant);
       this.apply(li, content, entry, translated);
     } catch (err) {
       content.innerHTML = entry.originalHTML;
@@ -214,9 +243,21 @@ const MessageTranslation = {
   },
 };
 
-/** One translation call, routed through machine translation when it is on. */
-async function translateMessageText(rawText, target) {
+/**
+ * Cache namespace: engine + destination language. Two requests may share a
+ * cached translation only when both match, otherwise a machine translation
+ * would be served to an AI request and vice versa.
+ */
+function translationVariant() {
   const settings = getSettings();
+  const lang = incomingTargetLang();
+  if (mtIsEnabled()) return `mt:${mtConfig().engine || "mymemory"}:${lang}`;
+  const ref = settings.translate.modelRef || pickDefaultModels().translate || "";
+  return `ai:${ref}:${lang}`;
+}
+
+/** One translation call, routed through machine translation when it is on. */
+async function translateMessageText(rawText, target) {  const settings = getSettings();
   // Messages from other people go into the reader's own language; the
   // outgoing target is a different setting.
   const targetLang = incomingTargetLang();

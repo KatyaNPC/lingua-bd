@@ -217,6 +217,8 @@ LinguaPlugin.__debug = {
   ensureTargetLangDefault,
   ensureIncomingTargetLang,
   incomingTargetLang,
+  TranslationCache,
+  translationVariant,
   readChannelContext,
   formatChannelContext,
   collectionToArray,
