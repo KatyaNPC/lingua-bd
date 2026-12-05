@@ -1,0 +1,19 @@
+{
+  "name": "lingua-bd",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lingua — an AI translation workbench for Discord, built as a BetterDiscord plugin.",
+  "author": "Lingua contributors",
+  "license": "MIT",
+  "repository": "https://github.com/KatyaNPC/lingua-bd",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "install": "node build.mjs --install",
+    "check": "node build.mjs --check-only",
+    "test": "node build.mjs && node test-smoke.mjs && node test-logic.mjs"
+  },
+  "bd": {
+    "name": "Lingua"
+  }
+}

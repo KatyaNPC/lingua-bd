@@ -1,0 +1,127 @@
+/* ------------------------------------------------------------------
+ * Lingua — self-check page
+ *
+ * Every surface this plugin draws is a DOM injection, and all of them fail
+ * silently by design (a broken selector must not crash the client). The cost
+ * of that safety is that a failure looks like "the feature is weird". This
+ * page turns each injection point into a visible line: hit or miss.
+ * ------------------------------------------------------------------ */
+
+function collectHealth() {
+  const rows = [];
+  const push = (key, ok, detail) => rows.push({ key, ok: !!ok, detail: detail || "" });
+
+  /* --- in-channel translation bar --- */
+  const bar = document.querySelector(".lq-bar");
+  push("health.translate_bar", bar, bar ? "" : t("health.missing"));
+
+  /* --- message hover control (row button, else fallback chip) --- */
+  const rowButton = document.querySelector('.lq-tool-btn[data-lingua]');
+  const hoverChip = document.getElementById("lingua-msgbar");
+  push(
+    "health.toolbar_button",
+    rowButton || hoverChip,
+    rowButton ? t("health.in_toolbar") : hoverChip ? t("health.fallback_chip") : t("health.missing")
+  );
+
+  /* --- context menu patches --- */
+  push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : t("health.missing"));
+  push("health.dom_menu", _menuObserver, _menuObserver ? "" : t("health.missing"));
+
+  /* --- user area launcher --- */
+  push("health.userarea_button", document.getElementById("lingua-userarea-btn"));
+
+  /* --- composer writability (Slate editor present) --- */
+  const editor = readEditorEl();
+  push("health.slate", editor, editor ? "" : t("health.missing"));
+
+  /* --- machine translation --- */
+  const mt = mtConfig();
+  push(
+    "health.mt",
+    true,
+    `${mt.enabled ? t("health.on") : t("health.off")} · ${mtEngineLabel(mt.engine)}`
+  );
+
+  /* --- api kill switch --- */
+  push("health.api", !apiDisabled(), apiDisabled() ? t("api.badge") : t("health.on"));
+
+  /* --- translation target --- */
+  const settings = getSettings();
+  push(
+    "health.target",
+    true,
+    `${languageLabel(settings.translate.targetLang)}${
+      settings.translate.targetLangDetected ? "" : " · " + t("health.target_pending")
+    }`
+  );
+
+  /* --- ledger --- */
+  const ledger = loadLedger();
+  push("health.ledger", true, `${ledger.totals.requests} ${t("usage.requests")}`);
+
+  push("health.version", true, PLUGIN_VERSION);
+  return rows;
+}
+
+function HealthPage() {
+  const react = R();
+  const [rows, setRows] = react.useState(() => collectHealth());
+  const [checkedAt, setCheckedAt] = react.useState(Date.now());
+
+  const rerun = () => {
+    setRows(collectHealth());
+    setCheckedAt(Date.now());
+  };
+
+  const failing = rows.filter((r) => !r.ok).length;
+
+  return h(
+    "div",
+    null,
+    h(
+      "div",
+      { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 } },
+      h("div", { className: "lq-field-hint" }, t("health.intro")),
+      h(Btn, { size: "sm", variant: "secondary", onClick: rerun }, t("health.rerun"))
+    ),
+
+    failing
+      ? h("div", { style: { marginBottom: 12 } }, h(Note, { tone: "warn" }, t("health.summary_missing", { count: failing })))
+      : h("div", { style: { marginBottom: 12 } }, h(Note, { tone: "info" }, t("health.summary_ok"))),
+
+    h(
+      Panel,
+      { title: null, pad: false },
+      h(
+        "table",
+        { className: "lq-table" },
+        h(
+          "tbody",
+          null,
+          rows.map((row) =>
+            h(
+              "tr",
+              { key: row.key },
+              h(
+                "td",
+                { style: { width: 120, whiteSpace: "nowrap" } },
+                row.ok ? h(Badge, { tone: "ok" }, "OK") : h(Badge, { tone: "danger" }, t("health.bad"))
+              ),
+              h("td", null, t(row.key)),
+              h("td", { style: { color: "var(--lq-muted)", fontSize: 12 } }, row.detail)
+            )
+          )
+        )
+      )
+    ),
+
+    h(
+      "div",
+      { style: { marginTop: 10, display: "flex", gap: 8 } },
+      h("span", { className: "lq-field-hint" }, shortDateTime(checkedAt))
+    ),
+
+    h("div", { style: { marginTop: 20 } }, h(Disclaimer, null))
+  );
+}

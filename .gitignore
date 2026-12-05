@@ -1,0 +1,12 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+dist/*.map
+# never commit local secrets
+.env
+*.local.json
+secrets/
+
+# release artifacts belong in GitHub Releases
+release/
