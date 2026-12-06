@@ -47,6 +47,15 @@ class LinguaPlugin {  constructor(meta) {
       TranslateBar.install();
       this.started = true;
       Log.info(`started v${PLUGIN_VERSION} (${activeLocale()})`);
+
+      // Ask GitHub once, after the client has settled. Failure is silent.
+      setTimeout(() => {
+        try {
+          checkForUpdate().catch(() => {});
+        } catch (err) {
+          Log.info("update check skipped", err);
+        }
+      }, 4000);
     } catch (err) {
       Log.error("start failed", err);
       LqDialog.toast(`${PLUGIN_ID}: ${err.message || err}`, "error");
@@ -203,6 +212,7 @@ class LinguaPlugin {  constructor(meta) {
  * here is used by the plugin itself.
  */
 LinguaPlugin.__debug = {
+  PLUGIN_VERSION,
   complete,
   buildChatPayload,
   registerDiscoveredModels,
@@ -219,6 +229,11 @@ LinguaPlugin.__debug = {
   incomingTargetLang,
   TranslationCache,
   translationVariant,
+  buildTranslationMessages,
+  stripTranslationWrapping,
+  parseVersion,
+  isNewerVersion,
+  checkForUpdate,
   readChannelContext,
   formatChannelContext,
   collectionToArray,

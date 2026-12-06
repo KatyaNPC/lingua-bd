@@ -264,6 +264,17 @@ registerLocale("zh-TW", {
   "limits.channel_context": "頻道上下文只包含 Discord 已經載入的訊息，更早的歷史讀不到。預設關閉；被包含的內容會傳送給你的 AI 服務商。",
   "limits.mt_privacy": "機器翻譯不是本地的。這樣翻譯的每則訊息都會送到你選的引擎——MyMemory 或公共 LibreTranslate 執行個體，文字會離開你的機器。只有自架 LibreTranslate 才能讓內容留在你自己的網路裡。",
   "limits.locales": "介面翻譯由社群維護。未收錄的語言會回退到英文。",
+  "update.title": "發現新版本",
+  "update.body": "目前版本 {current}，最新版本 {latest}。",
+  "update.download": "前往下載",
+  "update.ignore": "忽略此版本",
+  "common.later": "稍後",
+  "update.up_to_date": "已是最新版本 {version}。",
+  "update.ignored": "已忽略版本 {version}，直到出現更新的版本。",
+  "update.check_failed": "無法連線 GitHub 檢查更新。",
+  "prefs.check_updates": "啟動時檢查新版本",
+  "prefs.check_updates_hint": "每次啟動向 GitHub 送出一次請求，不會自動下載或安裝。",
+  "prefs.check_now": "立即檢查",
 
   "lang.auto": "自動偵測",
 

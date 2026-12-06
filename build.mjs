@@ -78,7 +78,12 @@ module.exports = (() => {
 ${chunks.join("")}
 return LinguaPlugin;
 })();
-`;
+`.replace('const PLUGIN_VERSION = "__VERSION__";', `const PLUGIN_VERSION = ${JSON.stringify(pkg.version)};`);
+
+if (bundled.includes('"__VERSION__"')) {
+  console.error("build: PLUGIN_VERSION placeholder was not replaced");
+  process.exit(1);
+}
 
 fs.mkdirSync(DIST, { recursive: true });
 fs.writeFileSync(OUT_FILE, bundled, "utf8");

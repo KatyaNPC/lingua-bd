@@ -312,6 +312,17 @@ registerLocale("en", {
   "limits.channel_context": "Channel context only contains messages Discord has already loaded, so older history is missing. It is off by default; whatever is included is sent to your AI provider.",
   "limits.mt_privacy": "Machine translation is not local. Every message translated this way is sent to the engine you selected — MyMemory or a public LibreTranslate instance — so the text leaves your machine. Only a self-hosted LibreTranslate keeps it on your own network.",
   "limits.locales": "Interface translations are community-maintained. Unlisted languages fall back to English.",
+  "update.title": "A new version is available",
+  "update.body": "You are on {current}. The latest release is {latest}.",
+  "update.download": "Open releases",
+  "update.ignore": "Ignore this version",
+  "common.later": "Later",
+  "update.up_to_date": "Version {version} is up to date.",
+  "update.ignored": "Version {version} is ignored until a newer one appears.",
+  "update.check_failed": "Could not reach GitHub to check for updates.",
+  "prefs.check_updates": "Check for new versions at startup",
+  "prefs.check_updates_hint": "One request to GitHub per start. Nothing is downloaded or installed automatically.",
+  "prefs.check_now": "Check now",
 
   "lang.auto": "Detect automatically",
 

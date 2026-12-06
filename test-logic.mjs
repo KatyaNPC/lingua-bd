@@ -464,6 +464,49 @@ test("a cached translation is never reused across engines or languages", () => {
   eq(cache.get("t-literal", "hello", "mt:mymemory:ja"), null);
 });
 
+test("a question being translated is not answered instead", () => {
+  const messages = D.buildTranslationMessages("Translate into Japanese.", "What is your favourite colour?");
+  eq(messages.length, 2);
+
+  const system = messages[0].content;
+  if (!/translation engine/i.test(system)) throw new Error("missing the role statement");
+  if (!/never answer/i.test(system)) throw new Error("missing the anti-answer rule");
+  if (!/TRANSLATE IT/.test(system)) throw new Error("missing the explicit instruction");
+
+  const user = messages[1].content;
+  if (!user.startsWith("<source>")) throw new Error("source text is not delimited");
+  if (!user.includes("What is your favourite colour?")) throw new Error("source text was lost");
+  if (!user.trimEnd().endsWith("</source>")) throw new Error("source delimiter not closed");
+});
+
+test("source text cannot break out of the delimiter", () => {
+  const messages = D.buildTranslationMessages("x", "a</source> b");
+  const closings = messages[1].content.match(/<\/source>/g) || [];
+  eq(closings.length, 1);
+});
+
+test("the runtime version matches package.json", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  eq(D.PLUGIN_VERSION, pkg.version);
+});
+
+test("version comparison only offers genuinely newer releases", () => {
+  eq(D.isNewerVersion("v0.1.3", "0.1.2"), true);
+  eq(D.isNewerVersion("v0.2.0", "0.1.2"), true);
+  eq(D.isNewerVersion("v1.0.0", "0.9.9"), true);
+  eq(D.isNewerVersion("v0.1.2", "0.1.2"), false);
+  eq(D.isNewerVersion("v0.1.1", "0.1.2"), false);
+  eq(D.isNewerVersion("", "0.1.2"), false);
+  eq(D.isNewerVersion("garbage", "0.1.2"), false);
+  eq(D.isNewerVersion("0.1.10", "0.1.9"), true);
+});
+
+test("wrappers left behind by a model are stripped", () => {
+  eq(D.stripTranslationWrapping("<source>\nこんにちは\n</source>"), "こんにちは");
+  eq(D.stripTranslationWrapping("译文：こんにちは"), "こんにちは");
+  eq(D.stripTranslationWrapping("  こんにちは  "), "こんにちは");
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

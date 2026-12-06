@@ -114,6 +114,11 @@ function defaultSettings() {
       redactKeysInExport: true,
     },
 
+    update: {
+      check: true,
+      ignoredVersion: "",
+    },
+
     advanced: {
       streamUsageMode: "auto", // auto | always | never
       requestTimeoutMs: 120000,

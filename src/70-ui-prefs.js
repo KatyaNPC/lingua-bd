@@ -207,6 +207,25 @@ function PreferencesPage() {
         checked: settings.advanced.debug,
         onChange: (v) => patch("advanced.debug", v),
       }),
+      h(Toggle, {
+        label: t("prefs.check_updates"),
+        hint: t("prefs.check_updates_hint"),
+        checked: getSettings().update.check !== false,
+        onChange: (v) => patch("update.check", v),
+      }),
+      h(
+        "div",
+        { style: { marginTop: 4, display: "flex", gap: 8 } },
+        h(
+          Btn,
+          {
+            size: "sm",
+            variant: "secondary",
+            onClick: () => checkForUpdate({ manual: true }),
+          },
+          t("prefs.check_now")
+        )
+      ),
       h(
         "div",
         { style: { marginTop: 12, display: "flex", gap: 8 } },

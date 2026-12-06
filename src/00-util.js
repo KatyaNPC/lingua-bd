@@ -4,7 +4,8 @@
  * ------------------------------------------------------------------ */
 
 const PLUGIN_ID = "Lingua";
-const PLUGIN_VERSION = "0.1.0";
+/* Replaced with package.json's version at build time — never edit by hand. */
+const PLUGIN_VERSION = "__VERSION__";
 const DATA_VERSION = 1;
 
 /** Localized: shown everywhere an AI surface appears. */
