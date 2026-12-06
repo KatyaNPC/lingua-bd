@@ -28,7 +28,6 @@ registerLocale("de", {
   "health.toolbar_button": "Übersetzungsknopf an der Nachricht",
   "health.context_menu": "Eintrag im Kontextmenü",
   "health.dom_menu": "Ersatz-Injektion in Popout-Menüs",
-  "health.userarea_button": "Knopf im Nutzerbereich",
   "health.slate": "Eingabefeld (Slate-Editor) erreichbar",
   "health.mt": "Maschinenübersetzung",
   "health.api": "API-Zugriff",

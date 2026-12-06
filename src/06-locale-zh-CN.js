@@ -28,7 +28,6 @@ registerLocale("zh-CN", {
   "health.toolbar_button": "消息翻译入口",
   "health.context_menu": "右键菜单项",
   "health.dom_menu": "弹出菜单兜底注入",
-  "health.userarea_button": "用户区启动按钮",
   "health.slate": "输入框（Slate 编辑器）可达",
   "health.mt": "机器翻译",
   "health.api": "API 访问",

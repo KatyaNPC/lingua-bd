@@ -28,7 +28,6 @@ registerLocale("es", {
   "health.toolbar_button": "Botón de traducción del mensaje",
   "health.context_menu": "Entrada del menú contextual",
   "health.dom_menu": "Inyección alternativa en menús emergentes",
-  "health.userarea_button": "Botón del área de usuario",
   "health.slate": "Cuadro de texto (editor Slate) accesible",
   "health.mt": "Traducción automática",
   "health.api": "Acceso a la API",

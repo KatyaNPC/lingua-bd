@@ -28,7 +28,6 @@ registerLocale("ru", {
   "health.toolbar_button": "Кнопка перевода сообщения",
   "health.context_menu": "Пункт контекстного меню",
   "health.dom_menu": "Резервная вставка в меню",
-  "health.userarea_button": "Кнопка в области пользователя",
   "health.slate": "Поле ввода (редактор Slate) доступно",
   "health.mt": "Машинный перевод",
   "health.api": "Доступ к API",

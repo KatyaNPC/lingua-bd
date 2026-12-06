@@ -37,7 +37,6 @@ class LinguaPlugin {  constructor(meta) {
       detectAndFreezeLocale();
       ensureTargetLangDefault();
       ensureIncomingTargetLang();
-      installUserAreaButton();
       installHotkey();
       installContextMenu();
       installDomMenuInjection();
@@ -76,7 +75,6 @@ class LinguaPlugin {  constructor(meta) {
       ["translated messages", () => MessageTranslation.restoreAll()],
       ["context menu", () => uninstallContextMenu()],
       ["menu observer", () => uninstallDomMenuInjection()],
-      ["user area button", () => removeUserAreaButton()],
       ["hotkey", () => removeHotkey()],
       ["styles", () => removeStyles()],
     ];
@@ -94,7 +92,7 @@ class LinguaPlugin {  constructor(meta) {
       try {
         document
           .querySelectorAll(
-            ".lq-bar, .lq-tool-btn[data-lingua], #lingua-msgbar, #lingua-userarea-btn, .lq-picker, .lq-badge-btn"
+            ".lq-bar, .lq-tool-btn[data-lingua], #lingua-msgbar, .lq-picker, .lq-badge-btn"
           )
           .forEach((el) => el.remove());
       } catch {

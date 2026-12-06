@@ -28,7 +28,6 @@ registerLocale("ko", {
   "health.toolbar_button": "메시지 번역 버튼",
   "health.context_menu": "우클릭 메뉴 항목",
   "health.dom_menu": "팝아웃 메뉴 대체 주입",
-  "health.userarea_button": "사용자 영역 실행 버튼",
   "health.slate": "입력창(Slate 편집기) 접근 가능",
   "health.mt": "기계 번역",
   "health.api": "API 접근",

@@ -28,7 +28,6 @@ registerLocale("ja", {
   "health.toolbar_button": "メッセージ翻訳ボタン",
   "health.context_menu": "右クリックメニューの項目",
   "health.dom_menu": "ポップアウトメニューの代替注入",
-  "health.userarea_button": "ユーザーエリアの起動ボタン",
   "health.slate": "入力欄（Slate エディタ）に到達可能",
   "health.mt": "機械翻訳",
   "health.api": "API アクセス",

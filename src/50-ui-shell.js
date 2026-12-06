@@ -242,83 +242,8 @@ function ConsoleApp() {
 /* Entry points                                                        */
 /* ------------------------------------------------------------------ */
 
-let _userAreaObserver = null;
 let _hotkeyHandler = null;
 
-/** Inject a small button next to the settings cog in the user area. */
-const SETTINGS_COG_LABELS = [
-  "User Settings",
-  "Settings",
-  "用户设置",
-  "使用者設定",
-  "設定",
-  "Настройки",
-  "Einstellungen",
-  "Configuración",
-  "Réglages",
-  "Configurações",
-  "설정",
-  "Impostazioni",
-  "Instellingen",
-  "Ustawienia",
-  "Ayarlar",
-];
-
-function findSettingsCog() {
-  for (const label of SETTINGS_COG_LABELS) {
-    const exact = document.querySelector(`button[aria-label="${label}"]`);
-    if (exact) return exact;
-  }
-  // Discord localises the aria-label, so an English-only selector silently
-  // misses on every non-English client. Fall back to a contains match.
-  const buttons = document.querySelectorAll("button[aria-label]");
-  for (const btn of buttons) {
-    const label = btn.getAttribute("aria-label") || "";
-    if (/settings|设置|設定|настройки|einstellungen|configuración|réglages|configurações|설정|impostazioni|instellingen|ustawienia|ayarlar/i.test(label)) {
-      return btn;
-    }
-  }
-  return null;
-}
-
-function installUserAreaButton() {
-  if (_userAreaObserver) return;
-
-  const ensure = () => {
-    try {
-      if (document.getElementById("lingua-userarea-btn")) return;
-      const cog = findSettingsCog();
-      if (!cog || !cog.parentElement) return;
-      const btn = document.createElement("div");
-      btn.id = "lingua-userarea-btn";
-      btn.className = "lq-badge-btn";
-      btn.title = t("menu.open_console");
-      btn.textContent = "L";
-      btn.style.marginLeft = "4px";
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        ConsoleUI.toggle("cost");
-      });
-      cog.parentElement.insertBefore(btn, cog.nextSibling);
-    } catch (err) {
-      Log.warn("user area button injection failed", err);
-    }
-  };
-
-  ensure();
-  _userAreaObserver = new MutationObserver(debounce(ensure, 400));
-  _userAreaObserver.observe(document.body, { childList: true, subtree: true });
-}
-
-function removeUserAreaButton() {
-  if (_userAreaObserver) {
-    _userAreaObserver.disconnect();
-    _userAreaObserver = null;
-  }
-  const el = document.getElementById("lingua-userarea-btn");
-  if (el && el.parentNode) el.parentNode.removeChild(el);
-}
 
 function installHotkey() {
   _hotkeyHandler = (e) => {

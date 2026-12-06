@@ -28,9 +28,6 @@ function collectHealth() {
   push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : _contextMenuStatus || t("health.missing"));
   push("health.dom_menu", _menuObserver, _menuObserver ? "" : _domMenuStatus || t("health.missing"));
 
-  /* --- user area launcher --- */
-  push("health.userarea_button", document.getElementById("lingua-userarea-btn"));
-
   /* --- composer writability (Slate editor present) --- */
   const editor = readEditorEl();
   push("health.slate", editor, editor ? "" : t("health.missing"));
@@ -74,9 +71,6 @@ function repairSurfaces() {
     },
     () => {
       if (!document.querySelector(".lq-bar")) TranslateBar.install();
-    },
-    () => {
-      if (!document.getElementById("lingua-userarea-btn")) installUserAreaButton();
     },
   ];
   for (const step of steps) {

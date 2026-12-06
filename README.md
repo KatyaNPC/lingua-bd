@@ -69,7 +69,7 @@ assistant panel.
 
 ## First run
 
-1. Open the console with `Ctrl+Shift+L` (or the **L** in the user area).
+1. Open the console with `Ctrl+Shift+L`.
 2. **Providers & models** → **Add provider**, pick your vendor, paste a key,
    press **Test connection** (this also registers the model ids it finds).
 3. Choose a default model in **Preferences**.

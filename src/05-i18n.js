@@ -78,7 +78,6 @@ registerLocale("en", {
   "health.toolbar_button": "Message translate control",
   "health.context_menu": "Right-click menu entry",
   "health.dom_menu": "Popout menu fallback injection",
-  "health.userarea_button": "User area launcher",
   "health.slate": "Composer (Slate editor) reachable",
   "health.mt": "Machine translation",
   "health.api": "API access",

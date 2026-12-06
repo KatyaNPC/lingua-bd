@@ -105,10 +105,6 @@ function defaultSettings() {
       disabled: false,
     },
 
-    ui: {
-      showUserAreaButton: true,
-    },
-
     privacy: {
       storeMessageText: false,
       redactKeysInExport: true,

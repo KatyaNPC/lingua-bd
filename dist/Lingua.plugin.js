@@ -541,7 +541,6 @@ registerLocale("en", {
   "health.toolbar_button": "Message translate control",
   "health.context_menu": "Right-click menu entry",
   "health.dom_menu": "Popout menu fallback injection",
-  "health.userarea_button": "User area launcher",
   "health.slate": "Composer (Slate editor) reachable",
   "health.mt": "Machine translation",
   "health.api": "API access",
@@ -832,7 +831,6 @@ registerLocale("de", {
   "health.toolbar_button": "Übersetzungsknopf an der Nachricht",
   "health.context_menu": "Eintrag im Kontextmenü",
   "health.dom_menu": "Ersatz-Injektion in Popout-Menüs",
-  "health.userarea_button": "Knopf im Nutzerbereich",
   "health.slate": "Eingabefeld (Slate-Editor) erreichbar",
   "health.mt": "Maschinenübersetzung",
   "health.api": "API-Zugriff",
@@ -1106,7 +1104,6 @@ registerLocale("es", {
   "health.toolbar_button": "Botón de traducción del mensaje",
   "health.context_menu": "Entrada del menú contextual",
   "health.dom_menu": "Inyección alternativa en menús emergentes",
-  "health.userarea_button": "Botón del área de usuario",
   "health.slate": "Cuadro de texto (editor Slate) accesible",
   "health.mt": "Traducción automática",
   "health.api": "Acceso a la API",
@@ -1380,7 +1377,6 @@ registerLocale("fr", {
   "health.toolbar_button": "Bouton de traduction du message",
   "health.context_menu": "Entrée du menu contextuel",
   "health.dom_menu": "Injection de secours dans les menus",
-  "health.userarea_button": "Bouton de la zone utilisateur",
   "health.slate": "Champ de saisie (Slate) accessible",
   "health.mt": "Traduction automatique",
   "health.api": "Accès à l'API",
@@ -1654,7 +1650,6 @@ registerLocale("ja", {
   "health.toolbar_button": "メッセージ翻訳ボタン",
   "health.context_menu": "右クリックメニューの項目",
   "health.dom_menu": "ポップアウトメニューの代替注入",
-  "health.userarea_button": "ユーザーエリアの起動ボタン",
   "health.slate": "入力欄（Slate エディタ）に到達可能",
   "health.mt": "機械翻訳",
   "health.api": "API アクセス",
@@ -1928,7 +1923,6 @@ registerLocale("ko", {
   "health.toolbar_button": "메시지 번역 버튼",
   "health.context_menu": "우클릭 메뉴 항목",
   "health.dom_menu": "팝아웃 메뉴 대체 주입",
-  "health.userarea_button": "사용자 영역 실행 버튼",
   "health.slate": "입력창(Slate 편집기) 접근 가능",
   "health.mt": "기계 번역",
   "health.api": "API 접근",
@@ -2202,7 +2196,6 @@ registerLocale("pt-BR", {
   "health.toolbar_button": "Botão de tradução da mensagem",
   "health.context_menu": "Item do menu de contexto",
   "health.dom_menu": "Injeção reserva nos menus flutuantes",
-  "health.userarea_button": "Botão da área do usuário",
   "health.slate": "Campo de mensagem (Slate) acessível",
   "health.mt": "Tradução automática",
   "health.api": "Acesso à API",
@@ -2476,7 +2469,6 @@ registerLocale("ru", {
   "health.toolbar_button": "Кнопка перевода сообщения",
   "health.context_menu": "Пункт контекстного меню",
   "health.dom_menu": "Резервная вставка в меню",
-  "health.userarea_button": "Кнопка в области пользователя",
   "health.slate": "Поле ввода (редактор Slate) доступно",
   "health.mt": "Машинный перевод",
   "health.api": "Доступ к API",
@@ -2750,7 +2742,6 @@ registerLocale("zh-CN", {
   "health.toolbar_button": "消息翻译入口",
   "health.context_menu": "右键菜单项",
   "health.dom_menu": "弹出菜单兜底注入",
-  "health.userarea_button": "用户区启动按钮",
   "health.slate": "输入框（Slate 编辑器）可达",
   "health.mt": "机器翻译",
   "health.api": "API 访问",
@@ -3043,7 +3034,6 @@ registerLocale("zh-TW", {
   "health.toolbar_button": "訊息翻譯入口",
   "health.context_menu": "右鍵選單項目",
   "health.dom_menu": "彈出選單備援注入",
-  "health.userarea_button": "使用者區啟動按鈕",
   "health.slate": "輸入框（Slate 編輯器）可達",
   "health.mt": "機器翻譯",
   "health.api": "API 存取",
@@ -3521,10 +3511,6 @@ function defaultSettings() {
     /** Master kill-switch for every API-key based request. */
     api: {
       disabled: false,
-    },
-
-    ui: {
-      showUserAreaButton: true,
     },
 
     privacy: {
@@ -7073,83 +7059,8 @@ function ConsoleApp() {
 /* Entry points                                                        */
 /* ------------------------------------------------------------------ */
 
-let _userAreaObserver = null;
 let _hotkeyHandler = null;
 
-/** Inject a small button next to the settings cog in the user area. */
-const SETTINGS_COG_LABELS = [
-  "User Settings",
-  "Settings",
-  "用户设置",
-  "使用者設定",
-  "設定",
-  "Настройки",
-  "Einstellungen",
-  "Configuración",
-  "Réglages",
-  "Configurações",
-  "설정",
-  "Impostazioni",
-  "Instellingen",
-  "Ustawienia",
-  "Ayarlar",
-];
-
-function findSettingsCog() {
-  for (const label of SETTINGS_COG_LABELS) {
-    const exact = document.querySelector(`button[aria-label="${label}"]`);
-    if (exact) return exact;
-  }
-  // Discord localises the aria-label, so an English-only selector silently
-  // misses on every non-English client. Fall back to a contains match.
-  const buttons = document.querySelectorAll("button[aria-label]");
-  for (const btn of buttons) {
-    const label = btn.getAttribute("aria-label") || "";
-    if (/settings|设置|設定|настройки|einstellungen|configuración|réglages|configurações|설정|impostazioni|instellingen|ustawienia|ayarlar/i.test(label)) {
-      return btn;
-    }
-  }
-  return null;
-}
-
-function installUserAreaButton() {
-  if (_userAreaObserver) return;
-
-  const ensure = () => {
-    try {
-      if (document.getElementById("lingua-userarea-btn")) return;
-      const cog = findSettingsCog();
-      if (!cog || !cog.parentElement) return;
-      const btn = document.createElement("div");
-      btn.id = "lingua-userarea-btn";
-      btn.className = "lq-badge-btn";
-      btn.title = t("menu.open_console");
-      btn.textContent = "L";
-      btn.style.marginLeft = "4px";
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        ConsoleUI.toggle("cost");
-      });
-      cog.parentElement.insertBefore(btn, cog.nextSibling);
-    } catch (err) {
-      Log.warn("user area button injection failed", err);
-    }
-  };
-
-  ensure();
-  _userAreaObserver = new MutationObserver(debounce(ensure, 400));
-  _userAreaObserver.observe(document.body, { childList: true, subtree: true });
-}
-
-function removeUserAreaButton() {
-  if (_userAreaObserver) {
-    _userAreaObserver.disconnect();
-    _userAreaObserver = null;
-  }
-  const el = document.getElementById("lingua-userarea-btn");
-  if (el && el.parentNode) el.parentNode.removeChild(el);
-}
 
 function installHotkey() {
   _hotkeyHandler = (e) => {
@@ -8157,9 +8068,6 @@ function collectHealth() {
   push("health.context_menu", _contextMenuPatch, _contextMenuPatch ? "" : _contextMenuStatus || t("health.missing"));
   push("health.dom_menu", _menuObserver, _menuObserver ? "" : _domMenuStatus || t("health.missing"));
 
-  /* --- user area launcher --- */
-  push("health.userarea_button", document.getElementById("lingua-userarea-btn"));
-
   /* --- composer writability (Slate editor present) --- */
   const editor = readEditorEl();
   push("health.slate", editor, editor ? "" : t("health.missing"));
@@ -8203,9 +8111,6 @@ function repairSurfaces() {
     },
     () => {
       if (!document.querySelector(".lq-bar")) TranslateBar.install();
-    },
-    () => {
-      if (!document.getElementById("lingua-userarea-btn")) installUserAreaButton();
     },
   ];
   for (const step of steps) {
@@ -11048,7 +10953,6 @@ class LinguaPlugin {  constructor(meta) {
       detectAndFreezeLocale();
       ensureTargetLangDefault();
       ensureIncomingTargetLang();
-      installUserAreaButton();
       installHotkey();
       installContextMenu();
       installDomMenuInjection();
@@ -11087,7 +10991,6 @@ class LinguaPlugin {  constructor(meta) {
       ["translated messages", () => MessageTranslation.restoreAll()],
       ["context menu", () => uninstallContextMenu()],
       ["menu observer", () => uninstallDomMenuInjection()],
-      ["user area button", () => removeUserAreaButton()],
       ["hotkey", () => removeHotkey()],
       ["styles", () => removeStyles()],
     ];
@@ -11105,7 +11008,7 @@ class LinguaPlugin {  constructor(meta) {
       try {
         document
           .querySelectorAll(
-            ".lq-bar, .lq-tool-btn[data-lingua], #lingua-msgbar, #lingua-userarea-btn, .lq-picker, .lq-badge-btn"
+            ".lq-bar, .lq-tool-btn[data-lingua], #lingua-msgbar, .lq-picker, .lq-badge-btn"
           )
           .forEach((el) => el.remove());
       } catch {

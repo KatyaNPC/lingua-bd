@@ -28,7 +28,6 @@ registerLocale("fr", {
   "health.toolbar_button": "Bouton de traduction du message",
   "health.context_menu": "Entrée du menu contextuel",
   "health.dom_menu": "Injection de secours dans les menus",
-  "health.userarea_button": "Bouton de la zone utilisateur",
   "health.slate": "Champ de saisie (Slate) accessible",
   "health.mt": "Traduction automatique",
   "health.api": "Accès à l'API",
