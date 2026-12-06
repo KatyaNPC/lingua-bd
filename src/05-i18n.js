@@ -83,7 +83,7 @@ registerLocale("en", {
   "health.api": "API access",
   "health.target": "Translation target language",
   "health.ledger": "Usage ledger",
-  "health.version": "Plugin version",
+  "health.env": "Environment",  "health.version": "Plugin version",
 
   "usage.today": "Today",
   "usage.month": "This month",

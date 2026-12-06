@@ -33,7 +33,7 @@ registerLocale("fr", {
   "health.api": "Accès à l'API",
   "health.target": "Langue de destination",
   "health.ledger": "Journal d'utilisation",
-  "health.version": "Version du plugin",
+  "health.env": "Environnement",  "health.version": "Version du plugin",
   "usage.today": "Aujourd'hui",
   "usage.month": "Ce mois-ci",
   "usage.alltime": "Total",

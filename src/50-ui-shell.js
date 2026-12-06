@@ -103,7 +103,7 @@ const ConsoleUI = {
 
 const CONSOLE_PAGES = [
   { id: "cost", labelKey: "nav.cost", icon: "◎" },
-  { id: "providers", labelKey: "nav.providers", icon: "⌗" },
+  { id: "providers", labelKey: "nav.providers", icon: "▦" },
   { id: "targets", labelKey: "nav.targets", icon: "⇄" },
   { id: "preferences", labelKey: "nav.preferences", icon: "⚙" },
   { id: "health", labelKey: "nav.health", icon: "✚" },

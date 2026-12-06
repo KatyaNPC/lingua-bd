@@ -33,7 +33,7 @@ registerLocale("ko", {
   "health.api": "API 접근",
   "health.target": "번역 대상 언어",
   "health.ledger": "사용량 기록",
-  "health.version": "플러그인 버전",
+  "health.env": "실행 환경",  "health.version": "플러그인 버전",
   "usage.today": "오늘",
   "usage.month": "이번 달",
   "usage.alltime": "누적",

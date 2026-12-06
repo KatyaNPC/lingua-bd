@@ -58,7 +58,34 @@ function collectHealth() {
   push("health.ledger", true, `${ledger.totals.requests} ${t("usage.requests")}`);
 
   push("health.version", true, PLUGIN_VERSION);
+
+  /* --- runtime environment, for compatibility reports --- */
+  push("health.env", true, describeEnvironment());
   return rows;
+}
+
+/** Client and library versions, best effort — null becomes "?" */
+function describeEnvironment() {
+  const parts = [];
+
+  try {
+    const ua = String(navigator.userAgent || "");
+    const discord = (ua.match(/Discord\/([\d.]+)/i) || [])[1];
+    const electron = (ua.match(/Electron\/([\d.]+)/i) || [])[1];
+    if (discord) parts.push(`Discord ${discord}`);
+    if (electron) parts.push(`Electron ${electron}`);
+  } catch {
+    /* ignore */
+  }
+
+  try {
+    const bd = (BdApi && (BdApi.version || (BdApi.meta && BdApi.meta.version))) || "";
+    parts.push(bd ? `BD ${bd}` : `BD ${BdApi && BdApi.ContextMenu ? "api" : "?"}`);
+  } catch {
+    parts.push("BD ?");
+  }
+
+  return parts.join(" · ");
 }
 
 /** Re-run every installer whose surface is currently missing. */

@@ -33,7 +33,7 @@ registerLocale("ru", {
   "health.api": "Доступ к API",
   "health.target": "Язык перевода",
   "health.ledger": "Журнал использования",
-  "health.version": "Версия плагина",
+  "health.env": "Среда",  "health.version": "Версия плагина",
   "usage.today": "Сегодня",
   "usage.month": "В этом месяце",
   "usage.alltime": "Всего",

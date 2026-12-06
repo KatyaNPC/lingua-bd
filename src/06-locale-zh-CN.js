@@ -33,7 +33,7 @@ registerLocale("zh-CN", {
   "health.api": "API 访问",
   "health.target": "翻译目标语言",
   "health.ledger": "用量账本",
-  "health.version": "插件版本",
+  "health.env": "运行环境",  "health.version": "插件版本",
 
   "usage.today": "今日",
   "usage.month": "本月",

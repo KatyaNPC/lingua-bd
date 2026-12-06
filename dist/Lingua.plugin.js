@@ -546,7 +546,7 @@ registerLocale("en", {
   "health.api": "API access",
   "health.target": "Translation target language",
   "health.ledger": "Usage ledger",
-  "health.version": "Plugin version",
+  "health.env": "Environment",  "health.version": "Plugin version",
 
   "usage.today": "Today",
   "usage.month": "This month",
@@ -836,7 +836,7 @@ registerLocale("de", {
   "health.api": "API-Zugriff",
   "health.target": "Zielsprache",
   "health.ledger": "Nutzungsprotokoll",
-  "health.version": "Plugin-Version",
+  "health.env": "Umgebung",  "health.version": "Plugin-Version",
   "usage.today": "Heute",
   "usage.month": "Dieser Monat",
   "usage.alltime": "Gesamt",
@@ -1109,7 +1109,7 @@ registerLocale("es", {
   "health.api": "Acceso a la API",
   "health.target": "Idioma de destino",
   "health.ledger": "Registro de uso",
-  "health.version": "Versión del plugin",
+  "health.env": "Entorno",  "health.version": "Versión del plugin",
   "usage.today": "Hoy",
   "usage.month": "Este mes",
   "usage.alltime": "Total",
@@ -1382,7 +1382,7 @@ registerLocale("fr", {
   "health.api": "Accès à l'API",
   "health.target": "Langue de destination",
   "health.ledger": "Journal d'utilisation",
-  "health.version": "Version du plugin",
+  "health.env": "Environnement",  "health.version": "Version du plugin",
   "usage.today": "Aujourd'hui",
   "usage.month": "Ce mois-ci",
   "usage.alltime": "Total",
@@ -1655,7 +1655,7 @@ registerLocale("ja", {
   "health.api": "API アクセス",
   "health.target": "翻訳先の言語",
   "health.ledger": "使用量ログ",
-  "health.version": "プラグインのバージョン",
+  "health.env": "実行環境",  "health.version": "プラグインのバージョン",
   "usage.today": "今日",
   "usage.month": "今月",
   "usage.alltime": "累計",
@@ -1928,7 +1928,7 @@ registerLocale("ko", {
   "health.api": "API 접근",
   "health.target": "번역 대상 언어",
   "health.ledger": "사용량 기록",
-  "health.version": "플러그인 버전",
+  "health.env": "실행 환경",  "health.version": "플러그인 버전",
   "usage.today": "오늘",
   "usage.month": "이번 달",
   "usage.alltime": "누적",
@@ -2201,7 +2201,7 @@ registerLocale("pt-BR", {
   "health.api": "Acesso à API",
   "health.target": "Idioma de destino",
   "health.ledger": "Registro de uso",
-  "health.version": "Versão do plugin",
+  "health.env": "Ambiente",  "health.version": "Versão do plugin",
   "usage.today": "Hoje",
   "usage.month": "Este mês",
   "usage.alltime": "Total",
@@ -2474,7 +2474,7 @@ registerLocale("ru", {
   "health.api": "Доступ к API",
   "health.target": "Язык перевода",
   "health.ledger": "Журнал использования",
-  "health.version": "Версия плагина",
+  "health.env": "Среда",  "health.version": "Версия плагина",
   "usage.today": "Сегодня",
   "usage.month": "В этом месяце",
   "usage.alltime": "Всего",
@@ -2747,7 +2747,7 @@ registerLocale("zh-CN", {
   "health.api": "API 访问",
   "health.target": "翻译目标语言",
   "health.ledger": "用量账本",
-  "health.version": "插件版本",
+  "health.env": "运行环境",  "health.version": "插件版本",
 
   "usage.today": "今日",
   "usage.month": "本月",
@@ -3039,7 +3039,7 @@ registerLocale("zh-TW", {
   "health.api": "API 存取",
   "health.target": "翻譯目標語言",
   "health.ledger": "用量帳本",
-  "health.version": "外掛版本",
+  "health.env": "執行環境",  "health.version": "外掛版本",
 
   "usage.today": "今日",
   "usage.month": "本月",
@@ -6920,7 +6920,7 @@ const ConsoleUI = {
 
 const CONSOLE_PAGES = [
   { id: "cost", labelKey: "nav.cost", icon: "◎" },
-  { id: "providers", labelKey: "nav.providers", icon: "⌗" },
+  { id: "providers", labelKey: "nav.providers", icon: "▦" },
   { id: "targets", labelKey: "nav.targets", icon: "⇄" },
   { id: "preferences", labelKey: "nav.preferences", icon: "⚙" },
   { id: "health", labelKey: "nav.health", icon: "✚" },
@@ -8098,7 +8098,34 @@ function collectHealth() {
   push("health.ledger", true, `${ledger.totals.requests} ${t("usage.requests")}`);
 
   push("health.version", true, PLUGIN_VERSION);
+
+  /* --- runtime environment, for compatibility reports --- */
+  push("health.env", true, describeEnvironment());
   return rows;
+}
+
+/** Client and library versions, best effort — null becomes "?" */
+function describeEnvironment() {
+  const parts = [];
+
+  try {
+    const ua = String(navigator.userAgent || "");
+    const discord = (ua.match(/Discord\/([\d.]+)/i) || [])[1];
+    const electron = (ua.match(/Electron\/([\d.]+)/i) || [])[1];
+    if (discord) parts.push(`Discord ${discord}`);
+    if (electron) parts.push(`Electron ${electron}`);
+  } catch {
+    /* ignore */
+  }
+
+  try {
+    const bd = (BdApi && (BdApi.version || (BdApi.meta && BdApi.meta.version))) || "";
+    parts.push(bd ? `BD ${bd}` : `BD ${BdApi && BdApi.ContextMenu ? "api" : "?"}`);
+  } catch {
+    parts.push("BD ?");
+  }
+
+  return parts.join(" · ");
 }
 
 /** Re-run every installer whose surface is currently missing. */
@@ -8575,7 +8602,7 @@ function ChatPanel() {
               ))
             : null,
           h(Btn, { size: "sm", variant: "secondary", onClick: newConversation }, "+"),
-          active ? h(Btn, { size: "sm", variant: "ghost", onClick: exportConversation, title: t("chat.export") }, "⤓") : null,
+          active ? h(Btn, { size: "sm", variant: "ghost", onClick: exportConversation, title: t("chat.export") }, "⇩") : null,
           active ? h(Btn, { size: "sm", variant: "ghost", onClick: () => deleteConversation(active.id) }, "🗑") : null,
           h(Btn, { size: "sm", variant: "ghost", onClick: () => ChatUI.hide() }, "×")
         )
@@ -8743,7 +8770,7 @@ function ChatPanel() {
                 enable();
               },
             },
-            "⌗ " + t("chat.channel_context")
+            "▦ " + t("chat.channel_context")
           ),
           supportsReasoning
             ? h(

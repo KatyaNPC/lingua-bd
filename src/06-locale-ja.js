@@ -33,7 +33,7 @@ registerLocale("ja", {
   "health.api": "API アクセス",
   "health.target": "翻訳先の言語",
   "health.ledger": "使用量ログ",
-  "health.version": "プラグインのバージョン",
+  "health.env": "実行環境",  "health.version": "プラグインのバージョン",
   "usage.today": "今日",
   "usage.month": "今月",
   "usage.alltime": "累計",

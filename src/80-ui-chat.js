@@ -377,7 +377,7 @@ function ChatPanel() {
               ))
             : null,
           h(Btn, { size: "sm", variant: "secondary", onClick: newConversation }, "+"),
-          active ? h(Btn, { size: "sm", variant: "ghost", onClick: exportConversation, title: t("chat.export") }, "⤓") : null,
+          active ? h(Btn, { size: "sm", variant: "ghost", onClick: exportConversation, title: t("chat.export") }, "⇩") : null,
           active ? h(Btn, { size: "sm", variant: "ghost", onClick: () => deleteConversation(active.id) }, "🗑") : null,
           h(Btn, { size: "sm", variant: "ghost", onClick: () => ChatUI.hide() }, "×")
         )
@@ -545,7 +545,7 @@ function ChatPanel() {
                 enable();
               },
             },
-            "⌗ " + t("chat.channel_context")
+            "▦ " + t("chat.channel_context")
           ),
           supportsReasoning
             ? h(
