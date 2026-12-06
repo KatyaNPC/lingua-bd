@@ -9163,7 +9163,7 @@ const TranslateBar = {
     consoleBtn.className = "lq-btn";
     consoleBtn.setAttribute("data-size", "sm");
     consoleBtn.setAttribute("data-variant", "ghost");
-    consoleBtn.textContent = "▤";
+    consoleBtn.textContent = "⚙";
     consoleBtn.title = t("menu.open_console");
     consoleBtn.addEventListener("click", () => ConsoleUI.show("cost"));
 
