@@ -136,6 +136,10 @@ function ProvidersPage() {
                 isEditing ? t("common.close") : t("common.edit")),
               h(Btn, { size: "sm", variant: "secondary", disabled: testing === provider.id, onClick: () => runTest(provider) },
                 testing === provider.id ? t("providers.testing") : t("providers.test")),
+              billingUrlFor(provider)
+                ? h(Btn, { size: "sm", variant: "ghost", title: billingUrlFor(provider), onClick: () => openExternal(billingUrlFor(provider)) },
+                    t("providers.billing"))
+                : null,
               h(Btn, { size: "sm", variant: "danger", onClick: () => removeProvider(provider) }, t("providers.remove"))
             )
           ),
@@ -157,7 +161,12 @@ function ProvidersPage() {
                       options: PROVIDER_PRESETS.map((p) => ({ value: p.kind, label: p.name })),
                       onChange: (v) => {
                         const np = getProviderPreset(v);
-                        patchProvider(provider.id, { kind: v, baseUrl: np.baseUrl || provider.baseUrl, relay: !!np.relay });
+                        patchProvider(provider.id, {
+                          kind: v,
+                          baseUrl: np.baseUrl || provider.baseUrl,
+                          relay: !!np.relay,
+                          billingUrl: np.billing || "",
+                        });
                       },
                     }))
                 ),
@@ -165,6 +174,13 @@ function ProvidersPage() {
                   h(TextInput, { mono: true, value: provider.baseUrl, onChange: (v) => patchProvider(provider.id, { baseUrl: v }) })),
                 h(Field, { label: t("providers.api_key"), hint: t("providers.key_hint") },
                   h(TextInput, { mono: true, type: "password", value: provider.apiKey, onChange: (v) => patchProvider(provider.id, { apiKey: v }) })),
+                h(Field, { label: t("providers.billing_url"), hint: t("providers.billing_hint") },
+                  h(TextInput, {
+                    mono: true,
+                    value: billingUrlFor(provider),
+                    placeholder: "https://…",
+                    onChange: (v) => patchProvider(provider.id, { billingUrl: v.trim() }),
+                  })),
                 null,
                 h(
                   "div",

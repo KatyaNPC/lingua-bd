@@ -585,6 +585,18 @@ test("preserved nodes are put back at their marker position", () => {
   eq(loose[1].index, 1);
 });
 
+test("each provider gets its own billing page", () => {
+  eq(D.billingUrlFor({ kind: "deepseek", billingUrl: "" }), "https://platform.deepseek.com/usage");
+  eq(D.billingUrlFor({ kind: "openai" }), "https://platform.openai.com/usage");
+
+  // a per-provider override wins
+  eq(D.billingUrlFor({ kind: "openai", billingUrl: "https://example.com/bill" }), "https://example.com/bill");
+
+  // custom providers have no default page
+  eq(D.billingUrlFor({ kind: "custom", billingUrl: "" }), "");
+  eq(D.billingUrlFor(null), "");
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

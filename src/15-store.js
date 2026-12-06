@@ -184,8 +184,18 @@ function createProvider(kind) {
     apiKey: "",
     enabled: true,
     relay: !!preset.relay,
+    billingUrl: preset.billing || "",
     createdAt: Date.now(),
   };
+}
+
+/** The billing page for a provider: its own override, else the preset's. */
+function billingUrlFor(provider) {
+  if (!provider) return "";
+  const own = String(provider.billingUrl || "").trim();
+  if (own) return own;
+  const preset = getProviderPreset(provider.kind);
+  return String((preset && preset.billing) || "").trim();
 }
 
 function getProvider(providerId) {

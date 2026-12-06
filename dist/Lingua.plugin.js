@@ -268,6 +268,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://api.openai.com/v1",
     auth: "bearer",
     docs: "https://platform.openai.com/docs/api-reference",
+    billing: "https://platform.openai.com/usage",
   },
   {
     kind: "deepseek",
@@ -275,6 +276,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://api.deepseek.com/v1",
     auth: "bearer",
     docs: "https://api-docs.deepseek.com",
+    billing: "https://platform.deepseek.com/usage",
   },
   {
     kind: "anthropic",
@@ -283,6 +285,7 @@ const PROVIDER_PRESETS = [
     auth: "x-api-key",
     native: "anthropic",
     docs: "https://platform.claude.com/docs",
+    billing: "https://console.anthropic.com/settings/billing",
   },
   {
     kind: "google",
@@ -290,30 +293,35 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     auth: "bearer",
     docs: "https://ai.google.dev",
+    billing: "https://console.cloud.google.com/billing",
   },
   {
     kind: "xai",
     name: "xAI",
     baseUrl: "https://api.x.ai/v1",
     auth: "bearer",
+    billing: "https://console.x.ai",
   },
   {
     kind: "qwen",
     name: "Alibaba Qwen",
     baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",
     auth: "bearer",
+    billing: "https://bailian.console.aliyun.com",
   },
   {
     kind: "moonshot",
     name: "Moonshot / Kimi",
     baseUrl: "https://api.moonshot.cn/v1",
     auth: "bearer",
+    billing: "https://platform.moonshot.cn/console/info",
   },
   {
     kind: "zhipu",
     name: "Zhipu GLM",
     baseUrl: "https://open.bigmodel.cn/api/paas/v4",
     auth: "bearer",
+    billing: "https://open.bigmodel.cn/console/overview",
   },
   {
     kind: "openrouter",
@@ -321,6 +329,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://openrouter.ai/api/v1",
     auth: "bearer",
     relay: true,
+    billing: "https://openrouter.ai/credits",
   },
   {
     kind: "custom",
@@ -328,6 +337,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "",
     auth: "bearer",
     relay: true,
+    billing: "",
   },
 ];
 
@@ -612,6 +622,9 @@ registerLocale("en", {
   "providers.fetch_models": "Discover models",
   "providers.remove": "Remove provider",
   "providers.remove_confirm": "Remove {name}? Its saved key is deleted.",
+  "providers.billing": "Usage / billing",
+  "providers.billing_url": "Billing page",
+  "providers.billing_hint": "Opens in your browser with your own login. Nothing is read back.",
   "providers.relay_warning": "This is a relay or custom endpoint. Pricing and billing accuracy are not guaranteed by Lingua.",
   "providers.official_only": "Official endpoints only",
   "providers.key_hint": "Stored locally in BetterDiscord's plugin data, in plain text. Use a dedicated key with a spending limit.",
@@ -898,6 +911,9 @@ registerLocale("de", {
   "providers.fetch_models": "Modelle finden",
   "providers.remove": "Anbieter entfernen",
   "providers.remove_confirm": "{name} entfernen? Der gespeicherte Schlüssel wird ebenfalls gelöscht.",
+  "providers.billing": "Nutzung / Abrechnung",
+  "providers.billing_url": "Abrechnungsseite",
+  "providers.billing_hint": "Öffnet im Browser mit deiner Anmeldung. Das Plugin liest nichts mit.",
   "providers.relay_warning": "Das ist ein Relay oder eigener Endpunkt. Die Genauigkeit der Nutzungszahlen ist nicht garantiert.",
   "providers.official_only": "Nur offizielle Endpunkte",
   "providers.key_hint": "Wird im Klartext in den Plugin-Daten von BetterDiscord gespeichert. Nutze einen eigenen Schlüssel mit Limit.",
@@ -1171,6 +1187,9 @@ registerLocale("es", {
   "providers.fetch_models": "Descubrir modelos",
   "providers.remove": "Eliminar proveedor",
   "providers.remove_confirm": "¿Eliminar {name}? También se borra la clave guardada.",
+  "providers.billing": "Uso / facturación",
+  "providers.billing_url": "Página de facturación",
+  "providers.billing_hint": "Se abre en tu navegador con tu sesión. El plugin no lee nada.",
   "providers.relay_warning": "Es un servicio intermediario o un endpoint propio. No se garantiza la exactitud del uso.",
   "providers.official_only": "Solo endpoints oficiales",
   "providers.key_hint": "Se guarda en texto plano en los datos del plugin de BetterDiscord. Usa una clave dedicada con límite de gasto.",
@@ -1444,6 +1463,9 @@ registerLocale("fr", {
   "providers.fetch_models": "Découvrir les modèles",
   "providers.remove": "Supprimer le fournisseur",
   "providers.remove_confirm": "Supprimer {name} ? La clé enregistrée sera aussi effacée.",
+  "providers.billing": "Usage / facturation",
+  "providers.billing_url": "Page de facturation",
+  "providers.billing_hint": "S'ouvre dans votre navigateur avec votre session. Le plugin ne lit rien.",
   "providers.relay_warning": "Service relais ou point d'accès personnalisé. L'exactitude de l'usage n'est pas garantie.",
   "providers.official_only": "Points d'accès officiels uniquement",
   "providers.key_hint": "Stockée en clair dans les données du plugin BetterDiscord. Utilisez une clé dédiée avec un plafond.",
@@ -1717,6 +1739,9 @@ registerLocale("ja", {
   "providers.fetch_models": "モデルを検出",
   "providers.remove": "プロバイダーを削除",
   "providers.remove_confirm": "{name} を削除しますか。保存したキーも消えます。",
+  "providers.billing": "使用量 / 請求",
+  "providers.billing_url": "請求ページ",
+  "providers.billing_hint": "自分のブラウザとログインで開きます。内容は読み取りません。",
   "providers.relay_warning": "中継サービスまたは独自エンドポイントです。使用量の正確さは保証されません。",
   "providers.official_only": "公式エンドポイントのみ",
   "providers.key_hint": "BetterDiscord のプラグインデータに平文で保存されます。上限付きの専用キーを使ってください。",
@@ -1990,6 +2015,9 @@ registerLocale("ko", {
   "providers.fetch_models": "모델 찾기",
   "providers.remove": "제공자 삭제",
   "providers.remove_confirm": "{name}을(를) 삭제할까요? 저장된 키도 사라집니다.",
+  "providers.billing": "사용량 / 결제",
+  "providers.billing_url": "결제 페이지",
+  "providers.billing_hint": "내 브라우저와 로그인으로 엽니다. 플러그인은 내용을 읽지 않습니다.",
   "providers.relay_warning": "중계 서비스 또는 사용자 지정 엔드포인트입니다. 사용량 정확도를 보장하지 않습니다.",
   "providers.official_only": "공식 엔드포인트만",
   "providers.key_hint": "BetterDiscord 플러그인 데이터에 평문으로 저장됩니다. 한도가 있는 전용 키를 사용하세요.",
@@ -2263,6 +2291,9 @@ registerLocale("pt-BR", {
   "providers.fetch_models": "Descobrir modelos",
   "providers.remove": "Remover provedor",
   "providers.remove_confirm": "Remover {name}? A chave salva também será apagada.",
+  "providers.billing": "Uso / cobrança",
+  "providers.billing_url": "Página de cobrança",
+  "providers.billing_hint": "Abre no seu navegador com a sua sessão. O plugin não lê nada.",
   "providers.relay_warning": "É um relay ou endpoint próprio. A precisão do uso não é garantida.",
   "providers.official_only": "Somente endpoints oficiais",
   "providers.key_hint": "Fica em texto puro nos dados do plugin do BetterDiscord. Use uma chave dedicada com limite.",
@@ -2536,6 +2567,9 @@ registerLocale("ru", {
   "providers.fetch_models": "Найти модели",
   "providers.remove": "Удалить провайдера",
   "providers.remove_confirm": "Удалить {name}? Сохранённый ключ тоже удалится.",
+  "providers.billing": "Расход / оплата",
+  "providers.billing_url": "Страница оплаты",
+  "providers.billing_hint": "Открывается в вашем браузере с вашим входом. Плагин ничего не считывает.",
   "providers.relay_warning": "Это посредник или свой эндпоинт. Точность учёта использования не гарантируется.",
   "providers.official_only": "Только официальные эндпоинты",
   "providers.key_hint": "Хранится открытым текстом в данных плагина BetterDiscord. Используйте отдельный ключ с лимитом.",
@@ -2813,6 +2847,9 @@ registerLocale("zh-CN", {
   "providers.fetch_models": "发现模型",
   "providers.remove": "移除服务商",
   "providers.remove_confirm": "移除 {name}？已保存的 Key 会被删除。",
+  "providers.billing": "用量 / 计费",
+  "providers.billing_url": "计费页地址",
+  "providers.billing_hint": "在你自己的浏览器里打开，用你的登录状态查看；插件不会读取页面内容。",
   "providers.relay_warning": "这是中转或自定义端点。Lingua 不保证其计价与账单的准确性。",
   "providers.official_only": "仅支持官方端点",
   "providers.key_hint": "以明文保存在 BetterDiscord 的插件数据里。建议单独申请一把带额度限制的 Key。",
@@ -3105,6 +3142,9 @@ registerLocale("zh-TW", {
   "providers.fetch_models": "探索模型",
   "providers.remove": "移除服務商",
   "providers.remove_confirm": "移除 {name}？已儲存的 Key 會被刪除。",
+  "providers.billing": "用量 / 計費",
+  "providers.billing_url": "計費頁網址",
+  "providers.billing_hint": "在你自己的瀏覽器開啟，用你的登入狀態查看；外掛不會讀取頁面內容。",
   "providers.relay_warning": "這是中轉或自訂端點。Lingua 不保證其計價與帳單的準確性。",
   "providers.official_only": "僅支援官方端點",
   "providers.key_hint": "以明文保存在 BetterDiscord 的插件資料中。建議單獨申請一把有額度限制的 Key。",
@@ -3592,8 +3632,18 @@ function createProvider(kind) {
     apiKey: "",
     enabled: true,
     relay: !!preset.relay,
+    billingUrl: preset.billing || "",
     createdAt: Date.now(),
   };
+}
+
+/** The billing page for a provider: its own override, else the preset's. */
+function billingUrlFor(provider) {
+  if (!provider) return "";
+  const own = String(provider.billingUrl || "").trim();
+  if (own) return own;
+  const preset = getProviderPreset(provider.kind);
+  return String((preset && preset.billing) || "").trim();
 }
 
 function getProvider(providerId) {
@@ -7452,6 +7502,10 @@ function ProvidersPage() {
                 isEditing ? t("common.close") : t("common.edit")),
               h(Btn, { size: "sm", variant: "secondary", disabled: testing === provider.id, onClick: () => runTest(provider) },
                 testing === provider.id ? t("providers.testing") : t("providers.test")),
+              billingUrlFor(provider)
+                ? h(Btn, { size: "sm", variant: "ghost", title: billingUrlFor(provider), onClick: () => openExternal(billingUrlFor(provider)) },
+                    t("providers.billing"))
+                : null,
               h(Btn, { size: "sm", variant: "danger", onClick: () => removeProvider(provider) }, t("providers.remove"))
             )
           ),
@@ -7473,7 +7527,12 @@ function ProvidersPage() {
                       options: PROVIDER_PRESETS.map((p) => ({ value: p.kind, label: p.name })),
                       onChange: (v) => {
                         const np = getProviderPreset(v);
-                        patchProvider(provider.id, { kind: v, baseUrl: np.baseUrl || provider.baseUrl, relay: !!np.relay });
+                        patchProvider(provider.id, {
+                          kind: v,
+                          baseUrl: np.baseUrl || provider.baseUrl,
+                          relay: !!np.relay,
+                          billingUrl: np.billing || "",
+                        });
                       },
                     }))
                 ),
@@ -7481,6 +7540,13 @@ function ProvidersPage() {
                   h(TextInput, { mono: true, value: provider.baseUrl, onChange: (v) => patchProvider(provider.id, { baseUrl: v }) })),
                 h(Field, { label: t("providers.api_key"), hint: t("providers.key_hint") },
                   h(TextInput, { mono: true, type: "password", value: provider.apiKey, onChange: (v) => patchProvider(provider.id, { apiKey: v }) })),
+                h(Field, { label: t("providers.billing_url"), hint: t("providers.billing_hint") },
+                  h(TextInput, {
+                    mono: true,
+                    value: billingUrlFor(provider),
+                    placeholder: "https://…",
+                    onChange: (v) => patchProvider(provider.id, { billingUrl: v.trim() }),
+                  })),
                 null,
                 h(
                   "div",
@@ -11190,6 +11256,7 @@ LinguaPlugin.__debug = {
   splitForMT,
   engineOrder,
   enabledTargets,
+  billingUrlFor,
   defaultTargetLang,
   ensureTargetLangDefault,
   ensureIncomingTargetLang,

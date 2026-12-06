@@ -247,6 +247,7 @@ LinguaPlugin.__debug = {
   splitForMT,
   engineOrder,
   enabledTargets,
+  billingUrlFor,
   defaultTargetLang,
   ensureTargetLangDefault,
   ensureIncomingTargetLang,

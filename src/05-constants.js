@@ -14,6 +14,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://api.openai.com/v1",
     auth: "bearer",
     docs: "https://platform.openai.com/docs/api-reference",
+    billing: "https://platform.openai.com/usage",
   },
   {
     kind: "deepseek",
@@ -21,6 +22,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://api.deepseek.com/v1",
     auth: "bearer",
     docs: "https://api-docs.deepseek.com",
+    billing: "https://platform.deepseek.com/usage",
   },
   {
     kind: "anthropic",
@@ -29,6 +31,7 @@ const PROVIDER_PRESETS = [
     auth: "x-api-key",
     native: "anthropic",
     docs: "https://platform.claude.com/docs",
+    billing: "https://console.anthropic.com/settings/billing",
   },
   {
     kind: "google",
@@ -36,30 +39,35 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     auth: "bearer",
     docs: "https://ai.google.dev",
+    billing: "https://console.cloud.google.com/billing",
   },
   {
     kind: "xai",
     name: "xAI",
     baseUrl: "https://api.x.ai/v1",
     auth: "bearer",
+    billing: "https://console.x.ai",
   },
   {
     kind: "qwen",
     name: "Alibaba Qwen",
     baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",
     auth: "bearer",
+    billing: "https://bailian.console.aliyun.com",
   },
   {
     kind: "moonshot",
     name: "Moonshot / Kimi",
     baseUrl: "https://api.moonshot.cn/v1",
     auth: "bearer",
+    billing: "https://platform.moonshot.cn/console/info",
   },
   {
     kind: "zhipu",
     name: "Zhipu GLM",
     baseUrl: "https://open.bigmodel.cn/api/paas/v4",
     auth: "bearer",
+    billing: "https://open.bigmodel.cn/console/overview",
   },
   {
     kind: "openrouter",
@@ -67,6 +75,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "https://openrouter.ai/api/v1",
     auth: "bearer",
     relay: true,
+    billing: "https://openrouter.ai/credits",
   },
   {
     kind: "custom",
@@ -74,6 +83,7 @@ const PROVIDER_PRESETS = [
     baseUrl: "",
     auth: "bearer",
     relay: true,
+    billing: "",
   },
 ];
 
