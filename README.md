@@ -1,5 +1,7 @@
 # Lingua
 
+<img src="promo/logo/lingua-icon-128.png" width="72" alt="Lingua logo">
+
 **English** · [简体中文](README.zh-CN.md)
 
 ![Lingua — 把 Discord 变成翻译工作台](promo/lingua-banner.png)

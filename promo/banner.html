@@ -21,10 +21,7 @@
   .wrap { position: relative; height: 100%; padding: 4.2vw 4.8vw 3.4vw; display: flex; flex-direction: column; }
   .top { display: flex; align-items: center; gap: 1.1vw; }
   .mark {
-    width: 3.7vw; height: 3.7vw; border-radius: 1vw;
-    background: linear-gradient(145deg, #6ee7b7, #3b82f6);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2vw; font-weight: 700; color: #06121a;
+    width: 3.7vw; height: 3.7vw; display: block;
   }
   .brand { font-size: 1.45vw; letter-spacing: .16em; text-transform: uppercase; color: #9fb0c9; font-weight: 600; }
   h1 { margin-top: 2.9vw; font-size: 5.4vw; line-height: 1.14; font-weight: 800; letter-spacing: -0.12vw; color: #f4f8ff; }
@@ -50,7 +47,17 @@
     <div class="glow-a"></div><div class="glow-b"></div><div class="grid"></div>
     <div class="wrap">
       <div class="top">
-        <div class="mark">L</div>
+        <svg class="mark" viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="mark-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9ff0d0"/><stop offset="0.55" stop-color="#6ee7b7"/><stop offset="1" stop-color="#4f8cff"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="#0f1420"/>
+          <rect x="1.5" y="1.5" width="509" height="509" rx="110.5" fill="none" stroke="#ffffff14" stroke-width="3"/>
+          <path d="M176 124 V320 A56 56 0 0 0 232 376 H336" fill="none" stroke="url(#mark-grad)" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="336" cy="376" r="30" fill="#9ff0d0"/>
+        </svg>
         <div class="brand">Lingua · BetterDiscord Plugin</div>
       </div>
       <h1>把 Discord 变成<span class="accent">翻译工作台</span></h1>

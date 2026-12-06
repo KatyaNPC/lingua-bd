@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1200px; background: #0a0e15; color: #e8edf5;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    padding: 36px 40px 44px;
+  }
+  h1 { font-size: 24px; font-weight: 700; letter-spacing: .04em; }
+  .sub { margin-top: 6px; font-size: 13px; color: #7f93ad; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px; }
+  .card {
+    background: #101725; border: 1px solid #1e2a3d; border-radius: 14px;
+    padding: 20px 18px 16px; display: flex; flex-direction: column; align-items: center;
+  }
+  .big { width: 190px; height: 190px; }
+  .name { margin-top: 14px; font-size: 14px; font-weight: 600; color: #cfe0f5; }
+  .desc { margin-top: 4px; font-size: 11.5px; color: #7f93ad; text-align: center; line-height: 1.5; }
+  .sizes { margin-top: 14px; display: flex; align-items: flex-end; gap: 12px; height: 42px; }
+  .sizes div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .sizes span { font-size: 9px; color: #55677f; }
+</style>
+</head>
+<body>
+  <h1>Lingua · Logo 提案</h1>
+  <div class="sub">三个方向 + 小尺寸可用性测试（16 / 24 / 32 px）</div>
+
+  <div class="grid">
+    <!-- A: twin bubbles -->
+    <div class="card">
+      <svg class="big" viewBox="0 0 240 240" aria-label="twin bubbles">
+        <defs>
+          <linearGradient id="a-mint" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9ff0d0"/><stop offset="1" stop-color="#3ec7a3"/>
+          </linearGradient>
+          <linearGradient id="a-blue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7ba7ff"/><stop offset="1" stop-color="#3b6ff0"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="240" height="240" rx="52" fill="#0f1420"/>
+        <rect x="0.75" y="0.75" width="238.5" height="238.5" rx="51.25" fill="none" stroke="#ffffff14"/>
+        <g>
+          <rect x="112" y="52" width="86" height="66" rx="22" fill="url(#a-blue)"/>
+          <path d="M136 116 L128 134 L152 116 Z" fill="#3b6ff0"/>
+          <rect x="42" y="86" width="102" height="78" rx="24" fill="url(#a-mint)"/>
+          <path d="M64 162 L56 182 L84 162 Z" fill="#3ec7a3"/>
+        </g>
+        <g fill="none" stroke="#0d1a18" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M72 113 H116"/><path d="M104 101 L118 113 L104 125"/>
+          <path d="M118 139 H74"/><path d="M86 127 L72 139 L86 151"/>
+        </g>
+      </svg>
+      <div class="name">A · 双泡互译</div>
+      <div class="desc">两个对话气泡 + 双向箭头<br>指向聊天场景，亲和</div>
+      <div class="sizes">
+        <div><svg width="32" height="32" viewBox="0 0 240 240"><use href="#none"/><rect width="240" height="240" rx="52" fill="#0f1420"/><rect x="112" y="52" width="86" height="66" rx="22" fill="#3b6ff0"/><rect x="42" y="86" width="102" height="78" rx="24" fill="#3ec7a3"/><g fill="none" stroke="#0d1a18" stroke-width="12" stroke-linecap="round"><path d="M72 113 H116"/><path d="M104 101 L118 113 L104 125"/><path d="M118 139 H74"/><path d="M86 127 L72 139 L86 151"/></g></svg><span>32</span></div>
+        <div><svg width="24" height="24" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><rect x="112" y="52" width="86" height="66" rx="22" fill="#3b6ff0"/><rect x="42" y="86" width="102" height="78" rx="24" fill="#3ec7a3"/><g fill="none" stroke="#0d1a18" stroke-width="14" stroke-linecap="round"><path d="M72 113 H116"/><path d="M104 101 L118 113 L104 125"/><path d="M118 139 H74"/><path d="M86 127 L72 139 L86 151"/></g></svg><span>24</span></div>
+        <div><svg width="16" height="16" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><rect x="112" y="52" width="86" height="66" rx="22" fill="#3b6ff0"/><rect x="42" y="86" width="102" height="78" rx="24" fill="#3ec7a3"/><g fill="none" stroke="#0d1a18" stroke-width="18" stroke-linecap="round"><path d="M74 114 H114"/><path d="M118 140 H78"/></g></svg><span>16</span></div>
+      </div>
+    </div>
+
+    <!-- B: L ribbon -->
+    <div class="card">
+      <svg class="big" viewBox="0 0 240 240" aria-label="letter L">
+        <defs>
+          <linearGradient id="b-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9ff0d0"/><stop offset="0.55" stop-color="#6ee7b7"/><stop offset="1" stop-color="#4f8cff"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" rx="52" fill="#0f1420"/>
+        <rect x="0.75" y="0.75" width="238.5" height="238.5" rx="51.25" fill="none" stroke="#ffffff14"/>
+        <path
+          d="M78 62 V152 A22 22 0 0 0 100 174 H166"
+          fill="none" stroke="url(#b-grad)" stroke-width="26"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M150 156 L176 174 L150 192" fill="none" stroke="#0f1420" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <circle cx="166" cy="174" r="11" fill="#0f1420" stroke="#4f8cff" stroke-width="6"/>
+      </svg>
+      <div class="name">B · L 回声</div>
+      <div class="desc">首字母 L 一笔写成，拐角处一个"交换点"<br>极简，缩到 16px 仍清晰</div>
+      <div class="sizes">
+        <div><svg width="32" height="32" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><path d="M78 62 V152 A22 22 0 0 0 100 174 H166" fill="none" stroke="#6ee7b7" stroke-width="26" stroke-linecap="round"/><circle cx="166" cy="174" r="11" fill="#0f1420" stroke="#4f8cff" stroke-width="6"/></svg><span>32</span></div>
+        <div><svg width="24" height="24" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><path d="M78 62 V152 A22 22 0 0 0 100 174 H166" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round"/><circle cx="166" cy="174" r="12" fill="#0f1420" stroke="#4f8cff" stroke-width="8"/></svg><span>24</span></div>
+        <div><svg width="16" height="16" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><path d="M78 62 V152 A22 22 0 0 0 100 174 H166" fill="none" stroke="#6ee7b7" stroke-width="34" stroke-linecap="round"/></svg><span>16</span></div>
+      </div>
+    </div>
+
+    <!-- C: 文A -->
+    <div class="card">
+      <svg class="big" viewBox="0 0 240 240" aria-label="glyph pair">
+        <defs>
+          <linearGradient id="c-mint" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9ff0d0"/><stop offset="1" stop-color="#3ec7a3"/>
+          </linearGradient>
+          <linearGradient id="c-blue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8fb4ff"/><stop offset="1" stop-color="#3b6ff0"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" rx="52" fill="#0f1420"/>
+        <rect x="0.75" y="0.75" width="238.5" height="238.5" rx="51.25" fill="none" stroke="#ffffff14"/>
+        <text x="66" y="150" font-size="98" font-weight="700" text-anchor="middle"
+              font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="url(#c-mint)">文</text>
+        <text x="176" y="150" font-size="98" font-weight="700" text-anchor="middle"
+              font-family="Segoe UI, sans-serif" fill="url(#c-blue)">A</text>
+        <g stroke="#8fa7c4" stroke-width="7" stroke-linecap="round" fill="none">
+          <path d="M92 186 H148"/><path d="M136 176 L148 186 L136 196"/>
+        </g>
+      </svg>
+      <div class="name">C · 文 / A</div>
+      <div class="desc">中英字形的对置，语义最直白<br>大尺寸最清楚，小尺寸偏挤</div>
+      <div class="sizes">
+        <div><svg width="32" height="32" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><text x="70" y="150" font-size="96" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" fill="#3ec7a3">文</text><text x="174" y="150" font-size="96" font-weight="700" text-anchor="middle" font-family="Segoe UI" fill="#3b6ff0">A</text></svg><span>32</span></div>
+        <div><svg width="24" height="24" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><text x="72" y="152" font-size="104" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" fill="#3ec7a3">文</text><text x="172" y="152" font-size="104" font-weight="700" text-anchor="middle" font-family="Segoe UI" fill="#3b6ff0">A</text></svg><span>24</span></div>
+        <div><svg width="16" height="16" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0f1420"/><text x="74" y="156" font-size="118" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" fill="#3ec7a3">文</text><text x="170" y="156" font-size="118" font-weight="700" text-anchor="middle" font-family="Segoe UI" fill="#3b6ff0">A</text></svg><span>16</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

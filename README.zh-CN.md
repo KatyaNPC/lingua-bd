@@ -1,5 +1,7 @@
 # Lingua · 中文说明
 
+<img src="promo/logo/lingua-icon-128.png" width="72" alt="Lingua logo">
+
 ![Lingua — 把 Discord 变成翻译工作台](promo/lingua-banner.png)
 
 把 Discord 变成翻译工作台：读别人的消息、写自己要发的话，都能在开聊之前先看到译文；机翻和 AI 两条路随时切换，用了多少 token 也有据可查。
