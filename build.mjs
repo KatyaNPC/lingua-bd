@@ -57,6 +57,17 @@ if (!files.length) {
   process.exit(1);
 }
 
+// The icon travels inside the file: raw.githubusercontent is unreliable on
+// some networks, and a plugin that needs the network to draw its own logo is
+// a plugin with a missing logo. 64px keeps the header small.
+const ICON_FILE = path.join(ROOT, "promo", "logo", "lingua-icon-64.png");
+let iconUri = "";
+if (fs.existsSync(ICON_FILE)) {
+  iconUri = `data:image/png;base64,${fs.readFileSync(ICON_FILE).toString("base64")}`;
+} else {
+  console.warn("build: promo/logo/lingua-icon-64.png missing, the icon will be blank");
+}
+
 const header = `/**
  * @name ${pluginName}
  * @author ${pkg.author}
@@ -64,6 +75,7 @@ const header = `/**
  * @version ${pkg.version}
  * @source ${pkg.repository}
  * @license ${pkg.license}
+${iconUri ? ` * @icon ${iconUri}` : ""}
  */
 `;
 
@@ -78,10 +90,11 @@ module.exports = (() => {
 ${chunks.join("")}
 return LinguaPlugin;
 })();
-`.replace('const PLUGIN_VERSION = "__VERSION__";', `const PLUGIN_VERSION = ${JSON.stringify(pkg.version)};`);
+`.replace('const PLUGIN_VERSION = "__VERSION__";', `const PLUGIN_VERSION = ${JSON.stringify(pkg.version)};`)
+  .replace('const PLUGIN_ICON = "__ICON_URI__";', `const PLUGIN_ICON = ${JSON.stringify(iconUri)};`);
 
-if (bundled.includes('"__VERSION__"')) {
-  console.error("build: PLUGIN_VERSION placeholder was not replaced");
+if (bundled.includes('"__VERSION__"') || bundled.includes('"__ICON_URI__"')) {
+  console.error("build: a placeholder was not replaced");
   process.exit(1);
 }
 

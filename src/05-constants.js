@@ -165,6 +165,7 @@ function builtinTargets() {
       prompt:
         "把下面的内容翻译成 {{targetLang}}。保持原意、语气和格式完全不变；人名、代码、emoji 和链接原样保留。只输出译文本身，不要解释、不要加引号。",
       builtin: true,
+      locked: true,
       promptVersion: TARGET_PROMPT_VERSION,
     },
     {

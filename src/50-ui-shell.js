@@ -172,7 +172,7 @@ function ConsoleApp() {
         h(
           "div",
           { className: "lq-brand" },
-          h("div", { className: "lq-brand-mark" }, "L"),
+          h("img", { className: "lq-brand-mark", src: PLUGIN_ICON, alt: "" }),
           h(
             "div",
             null,

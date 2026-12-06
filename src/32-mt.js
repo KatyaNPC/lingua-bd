@@ -259,6 +259,15 @@ function splitForMT(text, size) {
     if (cut < limit * 0.5) cut = rest.lastIndexOf(" ", limit);
     if (cut < limit * 0.5) cut = limit;
     cut += 1;
+    // Never cut inside a [[n]] placeholder: the halves would be untranslatable
+    // and the protected fragment would be lost.
+    const before = rest.slice(0, cut);
+    const open = before.lastIndexOf("[[");
+    const close = before.lastIndexOf("]]");
+    if (open > close) {
+      const after = rest.indexOf("]]", open);
+      if (after >= 0 && after + 2 > cut) cut = after + 2;
+    }
     parts.push(rest.slice(0, cut));
     rest = rest.slice(cut);
   }

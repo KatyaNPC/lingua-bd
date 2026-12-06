@@ -6,6 +6,9 @@
 const PLUGIN_ID = "Lingua";
 /* Replaced with package.json's version at build time — never edit by hand. */
 const PLUGIN_VERSION = "__VERSION__";
+
+/* Inlined PNG data URI, written by the build from promo/logo. */
+const PLUGIN_ICON = "__ICON_URI__";
 const DATA_VERSION = 1;
 
 /** Localized: shown everywhere an AI surface appears. */

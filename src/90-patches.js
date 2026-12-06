@@ -42,14 +42,156 @@ function messageContentNode(node) {
   return outside || candidates[candidates.length - 1];
 }
 
+/**
+ * Nodes that are not prose but must survive translation: mention pills
+ * (including "🔒 no access" channel links), custom emoji, code blocks.
+ * They become [[N0]], [[N1]] … in the text sent to the model and are put back
+ * at the same position afterwards, so the pill is still clickable.
+ */
+const RICH_NODE_SELECTORS = [
+  '[class*="mention"]',
+  '[class*="Mention"]',
+  'a[href^="/channels/"]',
+  '[class*="emoji"]',
+  '[class*="timestamp"]',
+  "pre",
+  "code",
+  "img",
+];
+
+const LQ_OWN_SELECTOR = ".lq-inline-cancel, .lq-badge-btn, .lq-toolbar-btn, .lq-tool-btn";
+
+/**
+ * Split content into translatable text and preserved nodes.
+ * @returns {{ text: string, parts: Element[] }}
+ */
+function extractRichContent(content) {
+  const parts = [];
+  let text = "";
+
+  const matchesRich = (el) => RICH_NODE_SELECTORS.some((sel) => el.matches && el.matches(sel));
+
+  const walk = (node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3) {
+        text += child.nodeValue || "";
+        continue;
+      }
+      if (child.nodeType !== 1) continue;
+      if (child.matches && child.matches(LQ_OWN_SELECTOR)) continue;
+      if (matchesRich(child)) {
+        const index = parts.push(child.cloneNode(true)) - 1;
+        text += `[[N${index}]]`;
+        continue;
+      }
+      walk(child);
+    }
+  };
+
+  walk(content);
+  return { text: normalizeRichText(text), parts };
+}
+
+/** Whitespace tidy that keeps newlines and never touches the [[Nn]] markers. */
+function normalizeRichText(value) {
+  return String(value || "")
+    .replace(/\u200b/g, "")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Split a translated string into text runs and preserved-node references. */
+function splitRichMarkers(text) {
+  const segments = [];
+  const re = /\[\[\s*N\s*(\d+)\s*\]\]/g;
+  let last = 0;
+  let match;
+  const source = String(text || "");
+
+  while ((match = re.exec(source))) {
+    const before = source.slice(last, match.index);
+    if (before) segments.push({ type: "text", value: before });
+    segments.push({ type: "part", index: Number(match[1]) });
+    last = match.index + match[0].length;
+  }
+
+  const rest = source.slice(last);
+  if (rest) segments.push({ type: "text", value: rest });
+  return segments;
+}
+
+/** Rebuild translated content from text plus the preserved nodes. */
+function renderRichInto(container, translated, parts) {
+  const used = new Set();
+
+  for (const segment of splitRichMarkers(translated)) {
+    if (segment.type === "text") {
+      container.appendChild(document.createTextNode(segment.value));
+      continue;
+    }
+    const node = parts[segment.index];
+    if (!node) continue;
+    used.add(segment.index);
+    container.appendChild(markCloned(node.cloneNode(true)));
+  }
+
+  // A node the model dropped entirely is appended rather than lost.
+  const missing = parts.filter((node, index) => !used.has(index));
+  for (const node of missing) {
+    container.appendChild(document.createTextNode(" "));
+    container.appendChild(markCloned(node.cloneNode(true)));
+  }
+}
+
+/**
+ * A cloned mention cannot carry Discord's click handler, so it is marked:
+ * muted style + tooltip before the click, one toast after it.
+ */
+function markCloned(node) {
+  try {
+    if (node.nodeType === 1) {
+      node.setAttribute("data-lingua-cloned", "1");
+      node.setAttribute("title", t("translate.cloned_hint"));
+    }
+  } catch {
+    /* ignore */
+  }
+  return node;
+}
+
+/**
+ * Parts of a message that are not prose and must never reach the model.
+ * Used when only flat text is needed (for example the assistant prefill).
+ */
+const NON_TEXT_SELECTORS = [
+  ...RICH_NODE_SELECTORS,
+  ".lq-badge-btn",
+  ".lq-inline-cancel",
+  ".lq-toolbar-btn",
+  ".lq-tool-btn",
+  "svg",
+];
+
+/** Tidy extracted text without destroying line breaks (code blocks need them). */
+function normalizeMessageText(value) {
+  return String(value || "")
+    .replace(/\u200b/g, "")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** Plain text of a message, with our injected controls stripped out. */
 function messageTextFromNode(node) {
   try {
     const content = messageContentNode(node);
     if (!content) return "";
     const clone = content.cloneNode(true);
-    clone.querySelectorAll(".lq-badge-btn, .lq-inline-cancel, .lq-toolbar-btn").forEach((el) => el.remove());
-    return (clone.textContent || "").trim();
+    for (const selector of NON_TEXT_SELECTORS) {
+      clone.querySelectorAll(selector).forEach((el) => el.remove());
+    }
+    return normalizeMessageText(clone.textContent);
   } catch {
     return "";
   }
@@ -95,6 +237,11 @@ const TranslationCache = {
     return String(variant || "") + "\u001f" + String(targetId) + "\u001f" + String(text);
   },
 
+  /** Read a cached value without touching recency. */
+  peek(targetId, text, variant) {
+    return this.map.get(this.key(targetId, text, variant)) || null;
+  },
+
   get(targetId, text, variant) {
     const key = this.key(targetId, text, variant);
     if (!this.map.has(key)) return null;
@@ -126,7 +273,7 @@ const TranslationCache = {
 /* ---------------- in-place translation ---------------- */
 
 const MessageTranslation = {
-  /** contentEl -> { originalHTML } */
+  /** contentEl -> { snapshot } where snapshot holds the original nodes */
   saved: new Map(),
 
   content(li) {
@@ -143,25 +290,124 @@ const MessageTranslation = {
     return !!c && c.getAttribute("data-lingua-state") === "loading";
   },
 
+  /**
+   * Record the original nodes. They are never removed or replaced — only
+   * blanked/hidden — because Discord's mentions are React components: a clone
+   * looks right and does nothing when clicked, and innerHTML cannot bring the
+   * handlers back.
+   */
+  snapshot(content) {
+    const texts = [];
+    const elements = [];
+
+    for (const node of Array.from(content.childNodes)) {
+      if (node.nodeType === 3) {
+        texts.push({ node, value: node.nodeValue });
+        continue;
+      }
+      if (node.nodeType !== 1) continue;
+      if (node.classList && (node.classList.contains("lq-translated") || node.classList.contains("lq-inline-cancel"))) {
+        continue;
+      }
+      elements.push({ node, display: node.style.display });
+    }
+
+    return { texts, elements };
+  },
+
+  hideOriginal(snap) {
+    if (!snap) return;
+    for (const item of snap.texts) item.node.nodeValue = "";
+    for (const el of snap.elements) el.node.style.display = "none";
+  },
+
+  showOriginal(snap) {
+    if (!snap) return;
+    for (const item of snap.texts) item.node.nodeValue = item.value;
+    for (const el of snap.elements) el.node.style.display = el.display || "";
+  },
+
+  clearOverlay(content) {
+    content.querySelectorAll(".lq-translated, .lq-inline-cancel").forEach((el) => el.remove());
+  },
+
   restore(li) {
     const content = this.content(li);
     if (!content) return false;
     const entry = this.saved.get(content);
-    if (!entry) {
-      content.removeAttribute("data-lingua-state");
-      syncMessageBadge(li);
-      return false;
-    }
-    content.innerHTML = entry.originalHTML;
+
+    this.clearOverlay(content);
+    if (entry) this.showOriginal(entry.snapshot);
+
     content.removeAttribute("data-lingua-state");
+    content.removeAttribute("data-lingua-target");
+    content.removeAttribute("data-lingua-raw");
     this.saved.delete(content);
     syncMessageBadge(li);
-    return true;
+    return !!entry;
   },
 
-  /** Swap the body for `text` and append the cancel control. */
-  apply(li, content, entry, text) {
-    content.textContent = text;
+  /** Put every translated message back — used when the plugin stops. */
+  restoreAll() {
+    for (const content of Array.from(this.saved.keys())) {
+      try {
+        const li = content.closest ? content.closest('li[id^="chat-messages-"]') : null;
+        if (li) this.restore(li);
+      } catch {
+        /* ignore */
+      }
+    }
+    this.saved.clear();
+  },
+
+  /** Which target produced the translation currently on screen, if any. */
+  appliedTargetId(li) {
+    const content = this.content(li);
+    return content ? content.getAttribute("data-lingua-target") || "" : "";
+  },
+
+  /** Original text of the message, even while a translation is shown. */
+  originalText(li) {
+    const content = this.content(li);
+    if (content && content.getAttribute("data-lingua-raw")) {
+      return content.getAttribute("data-lingua-raw") || "";
+    }
+    return messageTextFromNode(li);
+  },
+
+  showLoading(content, entry, text) {
+    this.clearOverlay(content);
+    this.hideOriginal(entry.snapshot);
+
+    const wrap = document.createElement("span");
+    wrap.className = "lq-translated";
+    wrap.textContent = text;
+    content.appendChild(wrap);
+  },
+
+  /** Swap the visible body for `text` without destroying the original nodes. */
+  apply(li, content, entry, text, target, raw, parts) {
+    this.clearOverlay(content);
+    this.hideOriginal(entry.snapshot);
+
+    const wrap = document.createElement("span");
+    wrap.className = "lq-translated";
+    renderRichInto(wrap, text, parts || []);
+
+    // Clicking a cloned mention has nowhere to go; say so every time instead
+    // of leaving the user wondering why nothing happened.
+    wrap.addEventListener(
+      "click",
+      (e) => {
+        if (!e.target || !e.target.closest || !e.target.closest("[data-lingua-cloned]")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        LqDialog.toast(t("translate.cloned_toast"), "info");
+      },
+      true
+    );
+
+    content.appendChild(wrap);
 
     const cancel = document.createElement("button");
     cancel.type = "button";
@@ -179,40 +425,51 @@ const MessageTranslation = {
     });
     content.appendChild(cancel);
     content.setAttribute("data-lingua-state", "translated");
+    if (target) content.setAttribute("data-lingua-target", target.id);
+    if (raw) content.setAttribute("data-lingua-raw", raw);
 
-    if (entry) this.saved.set(content, entry);
+    this.saved.set(content, entry);
   },
 
-  async translate(li, targetId) {
+  /**
+   * @param {object} [options]
+   * @param {boolean} [options.force] ignore the cache and ask again — used by
+   *   "retranslate" when the shown result is wrong.
+   */
+  async translate(li, targetId, options) {
+    const force = !!(options && options.force);
     const content = this.content(li);
     if (!content) return;
     if (this.isBusy(li)) return;
 
-    if (this.isTranslated(li)) {
+    if (this.isTranslated(li) || this.isBusy(li)) {
       this.restore(li);
-      if (!targetId) return;
+      if (!targetId && !force) return;
     }
 
-    const raw = messageTextFromNode(li);
+    const rich = extractRichContent(content);
+    const raw = rich.text;
     if (!raw) {
       LqDialog.toast(t("translate.empty"), "warning");
       return;
     }
 
-    const target = getTarget(targetId) || loadTargets()[0];
-    const entry = this.saved.get(content) || { originalHTML: content.innerHTML };
+    const target = getTarget(targetId) || enabledTargets()[0] || loadTargets()[0];
+    // Taken while the original is on screen, and never thrown away afterwards.
+    const entry = { snapshot: this.snapshot(content) };
+    this.saved.set(content, entry);
 
     // Cache hit: no request, no cost, no flash of "translating".
     const variant = translationVariant();
-    const cached = TranslationCache.get(target.id, raw, variant);
+    const cached = force ? null : TranslationCache.get(target.id, raw, variant);
     if (cached) {
-      this.apply(li, content, entry, cached);
+      this.apply(li, content, entry, cached, target, raw, rich.parts);
       syncMessageBadge(li);
       return;
     }
 
     content.setAttribute("data-lingua-state", "loading");
-    content.textContent = t("translate.running");
+    this.showLoading(content, entry, t("translate.running"));
     syncMessageBadge(li);
 
     try {
@@ -223,19 +480,15 @@ const MessageTranslation = {
       // target language. Showing an identical "translation" looks like the
       // feature is broken, so say what actually happened.
       if (translated.trim() === raw.trim()) {
-        content.innerHTML = entry.originalHTML;
-        content.removeAttribute("data-lingua-state");
-        this.saved.delete(content);
+        this.restore(li);
         LqDialog.toast(t("translate.same_language"), "warning");
         return;
       }
 
       TranslationCache.set(target.id, raw, translated, variant);
-      this.apply(li, content, entry, translated);
+      this.apply(li, content, entry, translated, target, raw, rich.parts);
     } catch (err) {
-      content.innerHTML = entry.originalHTML;
-      content.removeAttribute("data-lingua-state");
-      this.saved.delete(content);
+      this.restore(li);
       LqDialog.toast(t("translate.failed", { error: err.message || String(err) }), "error");
     } finally {
       syncMessageBadge(li);
@@ -256,16 +509,63 @@ function translationVariant() {
   return `ai:${ref}:${lang}`;
 }
 
+/* ---------------- protected fragments ---------------- */
+
+/**
+ * Things that must come back exactly as they were written: code, links,
+ * mentions and custom emoji. They are swapped for [[n]] placeholders before
+ * the request and put back afterwards, because every model eventually
+ * "translates" a code snippet or rewrites a URL.
+ */
+const PROTECTED_PATTERNS = [
+  /```[\s\S]*?```/g, // fenced code block
+  /`[^`\n]+`/g, // inline code
+  /<a?:[A-Za-z0-9_]+:\d+>/g, // custom emoji
+  /<@[!&]?\d+>|<#\d+>/g, // user / role / channel mentions
+  /https?:\/\/[^\s<>()]+/g, // links
+];
+
+function extractProtected(text) {
+  const tokens = [];
+  let masked = String(text || "");
+  for (const pattern of PROTECTED_PATTERNS) {
+    masked = masked.replace(pattern, (match) => {
+      tokens.push(match);
+      return `[[${tokens.length - 1}]]`;
+    });
+  }
+  return { masked, tokens };
+}
+
+/** Put fragments back; any the model dropped are appended so nothing is lost. */
+function restoreProtected(text, tokens) {
+  const used = new Set();
+  let out = String(text || "").replace(/\[\[\s*(\d+)\s*\]\]/g, (match, raw) => {
+    const index = Number(raw);
+    const value = tokens[index];
+    if (value === undefined) return match;
+    used.add(index);
+    return value;
+  });
+
+  const missing = tokens.filter((value, index) => !used.has(index));
+  if (missing.length) out = `${out}\n${missing.join("\n")}`;
+  return out;
+}
+
 /** One translation call, routed through machine translation when it is on. */
-async function translateMessageText(rawText, target) {  const settings = getSettings();
+async function translateMessageText(rawText, target) {
+  const settings = getSettings();
   // Messages from other people go into the reader's own language; the
   // outgoing target is a different setting.
   const targetLang = incomingTargetLang();
 
+  const guarded = extractProtected(rawText);
+
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
-    const out = await MT.translate(rawText, "auto", targetLang);
-    return out || "";
+    const out = await MT.translate(guarded.masked, "auto", targetLang);
+    return restoreProtected(out || "", guarded.tokens);
   }
 
   const ref = settings.translate.modelRef || pickDefaultModels().translate;
@@ -280,18 +580,18 @@ async function translateMessageText(rawText, target) {  const settings = getSett
   const result = await translateText({
     provider: resolved.provider,
     modelEntry: resolved.model,
-    text: rawText,
+    text: guarded.masked,
     systemPrompt: prompt,
     targetLang,
     category: RequestCategory.TRANSLATE,
   });
 
-  return result.text || "";
+  return restoreProtected(result.text || "", guarded.tokens);
 }
 
 /** The target used by the one-click hover chip. */
 function defaultTarget() {
-  return loadTargets()[0] || null;
+  return enabledTargets()[0] || null;
 }
 
 /* ---------------- hover chip ---------------- */
@@ -715,8 +1015,56 @@ const TargetPicker = {
       // Machine mode: no style choice, one direct action.
       addItem(t("menu.translate_message"), () => MessageTranslation.translate(li, null));
     } else {
-      for (const target of loadTargets()) {
-        addItem(target.name, () => MessageTranslation.translate(li, target.id));
+      // A target that already has a stored result for this message gets a
+      // separate "重译" button on its row: the name still serves the cached
+      // translation, so re-requesting is always a deliberate second click.
+      const raw = MessageTranslation.originalText(li);
+      const variant = translationVariant();
+
+      const addTargetRow = (target, cached) => {
+        if (!cached) {
+          addItem(target.name, () => MessageTranslation.translate(li, target.id));
+          return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "lq-picker-row";
+
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "lq-picker-item";
+        pick.textContent = target.name;
+        pick.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.close();
+          MessageTranslation.translate(li, target.id);
+        });
+
+        const redo = document.createElement("button");
+        redo.type = "button";
+        redo.className = "lq-picker-redo";
+        redo.textContent = t("menu.retranslate_short");
+        redo.title = t("menu.retranslate");
+        redo.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.close();
+          MessageTranslation.translate(li, target.id, { force: true });
+        });
+
+        row.appendChild(pick);
+        row.appendChild(redo);
+        el.appendChild(row);
+      };
+
+      for (const target of enabledTargets()) {
+        const cached = raw ? TranslationCache.peek(target.id, raw, variant) : null;
+        addTargetRow(target, cached);
+      }
+
+      if (!enabledTargets().length) {
+        addItem(t("targets.none_enabled"), () => {}, { muted: true });
       }
     }
 
@@ -743,6 +1091,136 @@ const TargetPicker = {
     setTimeout(() => {
       document.addEventListener("mousedown", this.onDocDown, true);
       document.addEventListener("keydown", this.onKey, true);
+    }, 0);
+  },
+};
+
+/* ---------------- selection translation ---------------- */
+
+/** Text currently selected inside a message row, plus where to show it. */
+function selectedTextInMessage() {
+  try {
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) return null;
+
+    const text = String(selection.toString() || "").trim();
+    if (!text) return null;
+
+    const anchor = selection.anchorNode;
+    const element = anchor && anchor.nodeType === 3 ? anchor.parentElement : anchor;
+    const li = element && element.closest ? element.closest('li[id^="chat-messages-"]') : null;
+    if (!li) return null;
+
+    const rect = selection.getRangeAt(0).getBoundingClientRect();
+    return { text, rect, li };
+  } catch {
+    return null;
+  }
+}
+
+/** Small floating card that shows the translation of a selection. */
+const SelectionPopover = {
+  el: null,
+  body: null,
+  onDocDown: null,
+  onKey: null,
+
+  close() {
+    if (this.el && this.el.parentNode) this.el.parentNode.removeChild(this.el);
+    this.el = null;
+    this.body = null;
+    if (this.onDocDown) {
+      document.removeEventListener("mousedown", this.onDocDown, true);
+      this.onDocDown = null;
+    }
+    if (this.onKey) {
+      document.removeEventListener("keydown", this.onKey, true);
+      this.onKey = null;
+    }
+  },
+
+  setText(text) {
+    if (this.body) this.body.textContent = String(text || "");
+  },
+
+  show(rect, text) {
+    this.close();
+
+    const el = document.createElement("div");
+    el.className = "lq-picker lq-scope lq-selection";
+
+    const head = document.createElement("div");
+    head.className = "lq-picker-head";
+    head.textContent = t("menu.translate_selection");
+    el.appendChild(head);
+
+    const body = document.createElement("div");
+    body.className = "lq-selection-body";
+    body.textContent = String(text || "");
+    el.appendChild(body);
+
+    const actions = document.createElement("div");
+    actions.className = "lq-selection-actions";
+
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "lq-btn";
+    copy.setAttribute("data-size", "sm");
+    copy.setAttribute("data-variant", "ghost");
+    copy.textContent = t("common.copy");
+    copy.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        await navigator.clipboard.writeText(body.textContent || "");
+        LqDialog.toast(t("common.copied"), "success");
+      } catch {
+        LqDialog.toast(t("common.error"), "error");
+      }
+    });
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "lq-btn";
+    closeBtn.setAttribute("data-size", "sm");
+    closeBtn.setAttribute("data-variant", "secondary");
+    closeBtn.textContent = t("common.close");
+    closeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.close();
+    });
+
+    actions.appendChild(copy);
+    actions.appendChild(closeBtn);
+    el.appendChild(actions);
+
+    document.body.appendChild(el);
+
+    const width = el.offsetWidth || 340;
+    const height = el.offsetHeight || 140;
+    const left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left));
+    let top = rect.bottom + 8;
+    if (top + height > window.innerHeight - 12) top = Math.max(58, rect.top - height - 8);
+
+    el.style.left = Math.round(left) + "px";
+    el.style.top = Math.round(top) + "px";
+
+    this.el = el;
+    this.body = body;
+
+    this.onDocDown = (e) => {
+      if (this.el && !this.el.contains(e.target)) this.close();
+    };
+    this.onKey = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.close();
+    };
+    setTimeout(() => {
+      if (this.onDocDown) document.addEventListener("mousedown", this.onDocDown, true);
+      if (this.onKey) document.addEventListener("keydown", this.onKey, true);
     }, 0);
   },
 };
@@ -906,6 +1384,43 @@ function installContextMenu() {
             id: "lingua-restore-original",
             label: t("menu.restore"),
             action: () => MessageTranslation.restore(li),
+          })
+        );
+
+        // The shown translation may be wrong; offer a fresh request that
+        // skips the cache instead of making the user find another entry point.
+        items.push(
+          BdApi.ContextMenu.buildItem({
+            type: "item",
+            id: "lingua-retranslate",
+            label: t("menu.retranslate"),
+            action: () => {
+              const target = MessageTranslation.appliedTargetId(li) || (defaultTarget() ? defaultTarget().id : null);
+              MessageTranslation.translate(li, target, { force: true });
+            },
+          })
+        );
+      }
+
+      // Selected text inside a message: translate just that part. Added
+      // before the other actions so it sits next to the translate entries.
+      const selection = selectedTextInMessage();
+      if (selection) {
+        items.push(
+          BdApi.ContextMenu.buildItem({
+            type: "item",
+            id: "lingua-translate-selection",
+            label: t("menu.translate_selection"),
+            action: () => {
+              SelectionPopover.show(selection.rect, t("translate.running"));
+              translateMessageText(selection.text, defaultTarget())
+                .then((out) => {
+                  SelectionPopover.setText(out || t("translate.failed", { error: "empty response" }));
+                })
+                .catch((err) => {
+                  SelectionPopover.setText(t("translate.failed", { error: err.message || String(err) }));
+                });
+            },
           })
         );
       }

@@ -73,6 +73,7 @@ class LinguaPlugin {  constructor(meta) {
       ["toolbar buttons", () => removeToolbarButtons()],
       ["hover control", () => MessageHoverBar.uninstall()],
       ["message badges", () => removeMessageBadges()],
+      ["translated messages", () => MessageTranslation.restoreAll()],
       ["context menu", () => uninstallContextMenu()],
       ["menu observer", () => uninstallDomMenuInjection()],
       ["user area button", () => removeUserAreaButton()],
@@ -138,6 +139,30 @@ class LinguaPlugin {  constructor(meta) {
     const panel = document.createElement("div");
     panel.className = "lq-scope";
     panel.style.cssText = "padding:16px;display:flex;flex-direction:column;gap:10px;";
+
+    const brand = document.createElement("div");
+    brand.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:2px;";
+
+    const logo = document.createElement("img");
+    logo.src = PLUGIN_ICON;
+    logo.alt = "";
+    logo.width = 36;
+    logo.height = 36;
+    logo.style.cssText = "border-radius:9px;display:block;flex:none;";
+
+    const titles = document.createElement("div");
+    const nameEl = document.createElement("div");
+    nameEl.style.cssText = "font-weight:700;font-size:15px;line-height:1.2;";
+    nameEl.textContent = t("app.name");
+    const versionEl = document.createElement("div");
+    versionEl.className = "lq-field-hint";
+    versionEl.textContent = `v${PLUGIN_VERSION}`;
+    titles.appendChild(nameEl);
+    titles.appendChild(versionEl);
+
+    brand.appendChild(logo);
+    brand.appendChild(titles);
+    panel.appendChild(brand);
 
     const intro = document.createElement("div");
     intro.className = "lq-field-hint";
@@ -223,12 +248,17 @@ LinguaPlugin.__debug = {
   guessSourceLang,
   splitForMT,
   engineOrder,
+  enabledTargets,
   defaultTargetLang,
   ensureTargetLangDefault,
   ensureIncomingTargetLang,
   incomingTargetLang,
   TranslationCache,
   translationVariant,
+  extractProtected,
+  restoreProtected,
+  normalizeMessageText,
+  splitRichMarkers,
   buildTranslationMessages,
   stripTranslationWrapping,
   parseVersion,

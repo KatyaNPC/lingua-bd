@@ -372,7 +372,8 @@ function loadTargets() {
       const stalePrompt = target.promptVersion !== def.promptVersion;
       const stockPrompt = looksLikeStockPrompt(target.prompt);
       const stockName = !target.name || LEGACY_TARGET_NAMES.has(target.name);
-      if (!stalePrompt && !stockName) return target;
+      const needsLock = def.locked === true && (target.locked !== true || target.enabled === false);
+      if (!stalePrompt && !stockName && !needsLock) return target;
 
       changed = true;
       return {
@@ -381,6 +382,7 @@ function loadTargets() {
         prompt: stalePrompt && stockPrompt ? def.prompt : target.prompt,
         promptVersion: def.promptVersion,
         builtin: true,
+        ...(def.locked ? { locked: true, enabled: true } : {}),
       };
     });
 
@@ -413,6 +415,12 @@ function saveTargets(list) {
 
 function getTarget(id) {
   return loadTargets().find((t) => t.id === id) || null;
+}
+
+/** Targets the user has not switched off. A missing flag means enabled.
+ *  A locked target is always available, whatever the stored flag says. */
+function enabledTargets() {
+  return loadTargets().filter((t) => t.locked === true || t.enabled !== false);
 }
 
 /** Substitute placeholders like {{targetLang}} in a target prompt. */

@@ -67,11 +67,10 @@ const LINGUA_CSS = `
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: var(--lq-brand);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
+  object-fit: cover;
+  flex: none;
+  display: block;
+}
   font-size: 14px;
   letter-spacing: -0.02em;
 }
@@ -627,6 +626,43 @@ const LINGUA_CSS = `
 }
 .lq-picker-item:hover { background: var(--lq-active); color: var(--lq-head); }
 .lq-picker-item[data-muted="true"] { color: var(--lq-muted); }
+
+/* One target with a stored result: the name stays a normal action, "重译"
+ * is a separate button so nobody re-requests by accident. */
+.lq-picker-row { display: flex; align-items: center; gap: 6px; }
+.lq-picker-row > .lq-picker-item { flex: 1; min-width: 0; text-align: left; }
+.lq-picker-redo {
+  flex: none;
+  font-family: var(--lq-font);
+  font-size: 11px;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--lq-border);
+  background: transparent;
+  color: var(--lq-muted);
+  cursor: pointer;
+}
+.lq-picker-redo:hover { color: var(--lq-head); border-color: var(--lq-brand); }
+
+/* Selection translation card */
+.lq-selection { width: 340px; max-width: 90vw; }.lq-selection-body {
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--lq-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+}
+.lq-selection-actions { display: flex; gap: 8px; padding: 0 12px 10px; }
+
+/* Mentions inside a translation look interactive but are inert: the arrow
+ * cursor says so, and clicking raises a reminder every time. */
+.lq-translated [data-lingua-cloned] {
+  cursor: default;
+}
 
 .lq-inline-cancel {
   display: inline-block;

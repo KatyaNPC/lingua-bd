@@ -507,6 +507,84 @@ test("wrappers left behind by a model are stripped", () => {
   eq(D.stripTranslationWrapping("  こんにちは  "), "こんにちは");
 });
 
+test("a disabled target is left out, a missing flag counts as enabled", () => {
+  D.saveTargets([
+    { id: "t-literal", name: "翻译", prompt: "p", builtin: true },
+    { id: "t-plain", name: "通俗化翻译", prompt: "p", builtin: true, enabled: false },
+  ]);
+  const list = D.enabledTargets();
+  eq(list.length, 1);
+  eq(list[0].id, "t-literal");
+
+  D.saveTargets([
+    { id: "t-literal", name: "翻译", prompt: "p", builtin: true },
+    { id: "t-plain", name: "通俗化翻译", prompt: "p", builtin: true },
+  ]);
+  eq(D.enabledTargets().length, 2);
+});
+
+test("the locked basic target cannot be disabled or removed", () => {
+  D.saveTargets([{ id: "t-literal", name: "翻译", prompt: "p", builtin: true, enabled: false }]);
+  const after = D.loadTargets().find((t) => t.id === "t-literal");
+  eq(after.locked, true);
+  eq(after.enabled, true);
+  eq(D.enabledTargets().some((t) => t.id === "t-literal"), true);
+
+  // it also survives an empty saved list, because loadTargets reseeds built-ins
+  D.saveTargets([]);
+  eq(D.loadTargets().some((t) => t.id === "t-literal"), true);
+});
+
+test("code, links and mentions are protected from translation", () => {
+  const source = "看这个 `npm install` 和 https://example.com/a?b=1 还有 <@123> ```js\nconst a = 1;\n```";
+  const { masked, tokens } = D.extractProtected(source);
+
+  if (masked.includes("npm install")) throw new Error("inline code was not masked");
+  if (masked.includes("https://example.com")) throw new Error("link was not masked");
+  if (masked.includes("<@123>")) throw new Error("mention was not masked");
+  if (!masked.includes("[[0]]")) throw new Error("no placeholder produced");
+  eq(tokens.length, 4);
+
+  // a clean round-trip restores every fragment exactly
+  eq(D.restoreProtected(masked, tokens), source);
+});
+
+test("fragments the model dropped are appended instead of lost", () => {
+  const { masked, tokens } = D.extractProtected("run `rm -rf /` now");
+  const broken = masked.replace(/\[\[\s*0\s*\]\]/, "XXXX");
+  const restored = D.restoreProtected(broken, tokens);
+  if (!restored.includes("`rm -rf /`")) throw new Error("dropped fragment was lost");
+});
+
+test("placeholders survive spacing changes from the model", () => {
+  const { tokens } = D.extractProtected("see `a b`");
+  eq(D.restoreProtected("voir [[ 0 ]]", tokens), "voir `a b`");
+});
+
+test("extracted text keeps line breaks but loses stray gaps", () => {
+  eq(D.normalizeMessageText("a  b\u200b\tc"), "a b c");
+  eq(D.normalizeMessageText("line1\n\n\nline2"), "line1\n\nline2");
+  eq(D.normalizeMessageText("  spaced  "), "spaced");
+  eq(D.normalizeMessageText("```js\nconst a = 1;\n\nconst b = 2;\n```"), "```js\nconst a = 1;\n\nconst b = 2;\n```");
+});
+
+test("preserved nodes are put back at their marker position", () => {
+  const segments = D.splitRichMarkers("去看看 [[N0]] 的公告");
+  eq(segments.length, 3);
+  eq(segments[0].type, "text");
+  eq(segments[1].type, "part");
+  eq(segments[1].index, 0);
+  eq(segments[2].value.trim(), "的公告");
+
+  // plain text is one segment
+  eq(D.splitRichMarkers("no markers").length, 1);
+
+  // spacing tolerance from the model
+  const loose = D.splitRichMarkers("a [[ N 1 ]] b");
+  eq(loose[1].type, "part");
+  eq(loose[1].index, 1);
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

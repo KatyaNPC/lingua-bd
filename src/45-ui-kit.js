@@ -168,18 +168,21 @@ function Select(props) {
 function Toggle(props) {
   return h(
     "label",
-    { className: "lq-toggle" },
+    { className: "lq-toggle", title: props.title || "" },
     h("input", {
       type: "checkbox",
       checked: !!props.checked,
+      disabled: !!props.disabled,
       onChange: (e) => props.onChange && props.onChange(e.target.checked),
     }),
-    h(
-      "span",
-      { className: "lq-toggle-text" },
-      h("span", null, props.label),
-      props.hint ? h("span", { className: "lq-field-hint" }, props.hint) : null
-    )
+    props.compact
+      ? null
+      : h(
+          "span",
+          { className: "lq-toggle-text" },
+          h("span", null, props.label),
+          props.hint ? h("span", { className: "lq-field-hint" }, props.hint) : null
+        )
   );
 }
 

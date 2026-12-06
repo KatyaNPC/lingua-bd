@@ -39,6 +39,11 @@ function TargetsPage() {
     BdApi.UI.showToast(t("toast.saved"), { type: "success" });
   };
 
+  const setEnabled = (target, enabled) => {
+    saveTargets(loadTargets().map((t) => (t.id === target.id ? { ...t, enabled } : t)));
+    UiBus.emit();
+  };
+
   const remove = (target) => {
     LqDialog.showConfirmationModal(t("common.delete"), t("targets.delete_confirm", { name: target.name }), {
       confirmText: t("common.delete"),
@@ -61,6 +66,8 @@ function TargetsPage() {
       h(Btn, { onClick: startAdd }, t("targets.add"))
     ),
 
+    h("div", { style: { marginBottom: 12 } }, h(Note, { tone: "info" }, t("targets.note"))),
+
     editingId
       ? h(
           Panel,
@@ -82,7 +89,11 @@ function TargetsPage() {
       ? targets.map((target) =>
           h(
             Panel,
-            { key: target.id, title: null, style: { marginBottom: 10 } },
+            {
+              key: target.id,
+              title: null,
+              style: { marginBottom: 10, opacity: target.enabled === false ? 0.55 : 1 },
+            },
             h(
               "div",
               { style: { display: "flex", justifyContent: "space-between", gap: 12 } },
@@ -93,15 +104,28 @@ function TargetsPage() {
                   "div",
                   { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 6 } },
                   h("span", { style: { color: "var(--lq-head)", fontWeight: 600 } }, target.name),
-                  target.builtin ? h(Badge, null, t("targets.builtin")) : null
+                  target.builtin ? h(Badge, null, t("targets.builtin")) : null,
+                  target.locked ? h(Badge, { tone: "info" }, t("targets.locked")) : null,
+                  target.enabled === false ? h(Badge, { tone: "danger" }, t("targets.disabled")) : null
                 ),
                 h("div", { className: "lq-field-hint", style: { fontStyle: "italic" } }, target.prompt)
               ),
               h(
                 "div",
-                { style: { display: "flex", gap: 8, flex: "0 0 auto" } },
-                h(Btn, { size: "sm", variant: "secondary", onClick: () => startEdit(target) }, t("common.edit")),
-                h(Btn, { size: "sm", variant: "danger", onClick: () => remove(target) }, t("common.delete"))
+                { style: { display: "flex", gap: 8, flex: "0 0 auto", alignItems: "center" } },
+                h(Toggle, {
+                  compact: true,
+                  checked: target.locked ? true : target.enabled !== false,
+                  disabled: target.locked === true,
+                  title: target.locked ? t("targets.locked_hint") : t("targets.toggle_hint"),
+                  onChange: (v) => setEnabled(target, v),
+                }),
+                target.locked
+                  ? null
+                  : h(Btn, { size: "sm", variant: "secondary", onClick: () => startEdit(target) }, t("common.edit")),
+                target.locked
+                  ? null
+                  : h(Btn, { size: "sm", variant: "danger", onClick: () => remove(target) }, t("common.delete"))
               )
             )
           )
