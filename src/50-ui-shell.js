@@ -107,6 +107,7 @@ const CONSOLE_PAGES = [
   { id: "targets", labelKey: "nav.targets", icon: "⇄" },
   { id: "preferences", labelKey: "nav.preferences", icon: "⚙" },
   { id: "health", labelKey: "nav.health", icon: "✚" },
+  { id: "logs", labelKey: "nav.logs", icon: "▤" },
   { id: "limits", labelKey: "nav.limitations", icon: "!" },
 ];
 
@@ -150,6 +151,9 @@ function ConsoleApp() {
       break;
     case "health":
       body = h(HealthPage, null);
+      break;
+    case "logs":
+      body = h(LogPage, null);
       break;
     case "limits":
       body = h(LimitsPage, null);

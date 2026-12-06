@@ -658,6 +658,29 @@ const LINGUA_CSS = `
 }
 .lq-selection-actions { display: flex; gap: 8px; padding: 0 12px 10px; }
 
+/* Runtime log */
+.lq-log-box {
+  height: 46vh;
+  min-height: 240px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--lq-radius-sm);
+  border: 1px solid var(--lq-border);
+  background: var(--lq-bg-2);
+  font-family: var(--lq-mono, Consolas, "Courier New", monospace);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.lq-log-line { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }
+.lq-log-time { flex: none; color: var(--lq-muted); font-variant-numeric: tabular-nums; }
+.lq-log-level { flex: none; width: 42px; color: var(--lq-muted); letter-spacing: .04em; }
+.lq-log-text { flex: 1; min-width: 0; color: var(--lq-text); }
+.lq-log-line[data-level="warn"] .lq-log-level,
+.lq-log-line[data-level="warn"] .lq-log-text { color: var(--lq-warn); }
+.lq-log-line[data-level="error"] .lq-log-level,
+.lq-log-line[data-level="error"] .lq-log-text { color: var(--lq-danger); }
+.lq-log-empty { color: var(--lq-muted); }
+
 /* Mentions inside a translation look interactive but are inert: the arrow
  * cursor says so, and clicking raises a reminder every time. */
 .lq-translated [data-lingua-cloned] {

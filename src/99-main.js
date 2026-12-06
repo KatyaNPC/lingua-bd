@@ -236,6 +236,7 @@ class LinguaPlugin {  constructor(meta) {
  */
 LinguaPlugin.__debug = {
   PLUGIN_VERSION,
+  Log,
   complete,
   buildChatPayload,
   registerDiscoveredModels,

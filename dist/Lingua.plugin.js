@@ -28,22 +28,90 @@ const DATA_VERSION = 1;
 /** Localized: shown everywhere an AI surface appears. */
 const AI_DISCLAIMER_KEY = "disclaimer.ai_may_be_wrong";
 
+/**
+ * Logger with an in-memory ring buffer.
+ *
+ * Everything also goes to BetterDiscord's own logger, but the console page
+ * needs recent history to show and export, so the last entries are kept here.
+ * Rules: never log message bodies or API keys — lengths and ids only.
+ */
 const Log = {
+  buffer: [],
+  MAX: 800,
+  listeners: new Set(),
+
+  format(args) {
+    return args
+      .map((value) => {
+        if (value instanceof Error) {
+          const frame = value.stack ? String(value.stack).split("\n")[1] : "";
+          return `${value.message}${frame ? " |" + frame.trim() : ""}`;
+        }
+        if (typeof value === "string") return value;
+        try {
+          const text = JSON.stringify(value);
+          return text && text.length > 300 ? text.slice(0, 300) + "…" : String(text);
+        } catch {
+          return String(value);
+        }
+      })
+      .join(" ");
+  },
+
+  push(level, args) {
+    const entry = { level, at: Date.now(), text: this.format(args) };
+    this.buffer.push(entry);
+    if (this.buffer.length > this.MAX) this.buffer.splice(0, this.buffer.length - this.MAX);
+    for (const listener of this.listeners) {
+      try {
+        listener(entry);
+      } catch {
+        /* a broken listener must not break logging */
+      }
+    }
+    return entry;
+  },
+
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  },
+
+  entries() {
+    return this.buffer.slice();
+  },
+
+  clear() {
+    this.buffer = [];
+    for (const listener of this.listeners) {
+      try {
+        listener(null);
+      } catch {
+        /* ignore */
+      }
+    }
+  },
+
   info(...a) {
+    this.push("info", a);
     try {
       BdApi.Logger.info(PLUGIN_ID, ...a);
     } catch {
       console.log("[Lingua]", ...a);
     }
   },
+
   warn(...a) {
+    this.push("warn", a);
     try {
       BdApi.Logger.warn(PLUGIN_ID, ...a);
     } catch {
       console.warn("[Lingua]", ...a);
     }
   },
+
   error(...a) {
+    this.push("error", a);
     try {
       BdApi.Logger.error(PLUGIN_ID, ...a);
     } catch {
@@ -532,6 +600,16 @@ registerLocale("en", {
   "nav.providers": "Providers & models",
   "nav.targets": "Translation targets",
   "nav.preferences": "Preferences",
+  "nav.logs": "Logs",
+  "logs.intro": "Runtime log, last 800 entries. Lengths and states only — never message text or API keys.",
+  "logs.level_all": "All",
+  "logs.clear": "Clear",
+  "logs.copy": "Copy",
+  "logs.export": "Export",
+  "logs.copied": "Log copied",
+  "logs.exported": "Log exported",
+  "logs.empty": "No entries yet.",
+  "logs.note": "Attach the exported file when reporting a problem.",
   "nav.limitations": "Known limits",
   "nav.health": "Self-check",
 
@@ -826,6 +904,16 @@ registerLocale("de", {
   "nav.providers": "Anbieter & Modelle",
   "nav.targets": "Übersetzungsstile",
   "nav.preferences": "Einstellungen",
+  "nav.logs": "Protokoll",
+  "logs.intro": "Laufzeitprotokoll, letzte 800 Einträge. Nur Längen und Zustände — nie Nachrichtentext oder Schlüssel.",
+  "logs.level_all": "Alle",
+  "logs.clear": "Leeren",
+  "logs.copy": "Kopieren",
+  "logs.export": "Exportieren",
+  "logs.copied": "Protokoll kopiert",
+  "logs.exported": "Protokoll exportiert",
+  "logs.empty": "Noch keine Einträge.",
+  "logs.note": "Beim Melden eines Problems die exportierte Datei anhängen.",
   "nav.limitations": "Bekannte Grenzen",
   "nav.health": "Selbsttest",
   "health.intro": "Alle Oberflächen von Lingua werden ins Discord-DOM injiziert und scheitern still, damit ein kaputter Selektor den Client nie abstürzen lässt. Diese Seite zeigt, welche Injektion gerade verbunden ist.",
@@ -1102,6 +1190,16 @@ registerLocale("es", {
   "nav.providers": "Proveedores y modelos",
   "nav.targets": "Estilos de traducción",
   "nav.preferences": "Preferencias",
+  "nav.logs": "Registro",
+  "logs.intro": "Registro de ejecución, últimas 800 entradas. Solo longitudes y estados: nunca el texto ni las claves.",
+  "logs.level_all": "Todo",
+  "logs.clear": "Borrar",
+  "logs.copy": "Copiar",
+  "logs.export": "Exportar",
+  "logs.copied": "Registro copiado",
+  "logs.exported": "Registro exportado",
+  "logs.empty": "Todavía no hay entradas.",
+  "logs.note": "Adjunta el archivo exportado al reportar un problema.",
   "nav.limitations": "Límites conocidos",
   "nav.health": "Autodiagnóstico",
   "health.intro": "Todas las superficies de Lingua se inyectan en el DOM de Discord y fallan de forma silenciosa para no tumbar el cliente. Esta página indica si cada punto de inyección está conectado ahora mismo.",
@@ -1378,6 +1476,16 @@ registerLocale("fr", {
   "nav.providers": "Fournisseurs et modèles",
   "nav.targets": "Styles de traduction",
   "nav.preferences": "Préférences",
+  "nav.logs": "Journal",
+  "logs.intro": "Journal d'exécution, 800 dernières entrées. Longueurs et états uniquement — jamais le texte ni les clés.",
+  "logs.level_all": "Tout",
+  "logs.clear": "Effacer",
+  "logs.copy": "Copier",
+  "logs.export": "Exporter",
+  "logs.copied": "Journal copié",
+  "logs.exported": "Journal exporté",
+  "logs.empty": "Aucune entrée pour l'instant.",
+  "logs.note": "Joignez le fichier exporté à votre signalement.",
   "nav.limitations": "Limites connues",
   "nav.health": "Auto-diagnostic",
   "health.intro": "Toutes les surfaces de Lingua sont injectées dans le DOM de Discord et échouent en silence pour ne pas faire tomber le client. Cette page indique si chaque point d'injection est relié en ce moment.",
@@ -1654,6 +1762,16 @@ registerLocale("ja", {
   "nav.providers": "プロバイダーとモデル",
   "nav.targets": "翻訳スタイル",
   "nav.preferences": "設定",
+  "nav.logs": "ログ",
+  "logs.intro": "実行ログ（最新 800 件）。長さと状態のみを記録し、本文や API キーは記録しません。",
+  "logs.level_all": "すべて",
+  "logs.clear": "消去",
+  "logs.copy": "コピー",
+  "logs.export": "書き出す",
+  "logs.copied": "ログをコピーしました",
+  "logs.exported": "ログを書き出しました",
+  "logs.empty": "ログはまだありません。",
+  "logs.note": "問題を報告するときは書き出したファイルを添付してください。",
   "nav.limitations": "既知の制限",
   "nav.health": "セルフチェック",
   "health.intro": "Lingua の画面はすべて Discord の DOM に注入しており、セレクタが壊れてもクライアントを落とさないよう、失敗はすべて黙って行われます。このページは各注入点が今つながっているかを一覧にします。",
@@ -1930,6 +2048,16 @@ registerLocale("ko", {
   "nav.providers": "제공자와 모델",
   "nav.targets": "번역 스타일",
   "nav.preferences": "설정",
+  "nav.logs": "로그",
+  "logs.intro": "실행 로그(최근 800개). 길이와 상태만 기록하며 본문과 API 키는 기록하지 않습니다.",
+  "logs.level_all": "전체",
+  "logs.clear": "지우기",
+  "logs.copy": "복사",
+  "logs.export": "내보내기",
+  "logs.copied": "로그를 복사했습니다",
+  "logs.exported": "로그를 내보냈습니다",
+  "logs.empty": "로그가 없습니다.",
+  "logs.note": "문제를 알릴 때 내보낸 파일을 첨부하세요.",
   "nav.limitations": "알려진 제한",
   "nav.health": "자체 점검",
   "health.intro": "Lingua의 모든 화면은 Discord DOM에 주입되며, 선택자가 깨져도 클라이언트가 죽지 않도록 실패는 조용히 처리됩니다. 이 페이지는 각 주입 지점이 지금 연결되어 있는지 보여줍니다.",
@@ -2206,6 +2334,16 @@ registerLocale("pt-BR", {
   "nav.providers": "Provedores e modelos",
   "nav.targets": "Estilos de tradução",
   "nav.preferences": "Preferências",
+  "nav.logs": "Registro",
+  "logs.intro": "Registro de execução, últimas 800 entradas. Só comprimentos e estados — nunca o texto nem as chaves.",
+  "logs.level_all": "Tudo",
+  "logs.clear": "Limpar",
+  "logs.copy": "Copiar",
+  "logs.export": "Exportar",
+  "logs.copied": "Registro copiado",
+  "logs.exported": "Registro exportado",
+  "logs.empty": "Nenhuma entrada ainda.",
+  "logs.note": "Anexe o arquivo exportado ao relatar um problema.",
   "nav.limitations": "Limites conhecidos",
   "nav.health": "Autodiagnóstico",
   "health.intro": "Todas as superfícies do Lingua são injetadas no DOM do Discord e falham em silêncio para nunca derrubar o cliente. Esta página mostra se cada ponto de injeção está ligado agora.",
@@ -2482,6 +2620,16 @@ registerLocale("ru", {
   "nav.providers": "Провайдеры и модели",
   "nav.targets": "Стили перевода",
   "nav.preferences": "Настройки",
+  "nav.logs": "Журнал",
+  "logs.intro": "Журнал выполнения, последние 800 записей. Только длина и состояние — без текста сообщений и ключей.",
+  "logs.level_all": "Все",
+  "logs.clear": "Очистить",
+  "logs.copy": "Копировать",
+  "logs.export": "Выгрузить",
+  "logs.copied": "Журнал скопирован",
+  "logs.exported": "Журнал выгружен",
+  "logs.empty": "Записей пока нет.",
+  "logs.note": "Прикладывайте выгруженный файл к сообщению о проблеме.",
   "nav.limitations": "Известные ограничения",
   "nav.health": "Самопроверка",
   "health.intro": "Все элементы Lingua встраиваются в DOM Discord и при сбое молчат, чтобы не уронить клиент. Здесь видно, какой из них подключён прямо сейчас.",
@@ -2757,6 +2905,16 @@ registerLocale("zh-CN", {
   "nav.providers": "服务商与模型",
   "nav.targets": "翻译目标",
   "nav.preferences": "偏好设置",
+  "nav.logs": "运行日志",
+  "logs.intro": "运行时日志，保留最近 800 条。只记录长度与状态，不记录消息正文和 API Key。",
+  "logs.level_all": "全部",
+  "logs.clear": "清空",
+  "logs.copy": "复制",
+  "logs.export": "导出",
+  "logs.copied": "日志已复制",
+  "logs.exported": "日志已导出",
+  "logs.empty": "暂无日志。",
+  "logs.note": "反馈问题时请附上导出的文件。",
   "nav.limitations": "已知限制",
   "nav.health": "自检",
 
@@ -3052,6 +3210,16 @@ registerLocale("zh-TW", {
   "nav.providers": "服務商與模型",
   "nav.targets": "翻譯目標",
   "nav.preferences": "偏好設定",
+  "nav.logs": "執行日誌",
+  "logs.intro": "執行時日誌，保留最近 800 筆。只記錄長度與狀態，不記錄訊息內容與 API Key。",
+  "logs.level_all": "全部",
+  "logs.clear": "清除",
+  "logs.copy": "複製",
+  "logs.export": "匯出",
+  "logs.copied": "日誌已複製",
+  "logs.exported": "日誌已匯出",
+  "logs.empty": "尚無日誌。",
+  "logs.note": "回報問題時請附上匯出的檔案。",
   "nav.limitations": "已知限制",
   "nav.health": "自我檢查",
 
@@ -6256,6 +6424,29 @@ const LINGUA_CSS = `
 }
 .lq-selection-actions { display: flex; gap: 8px; padding: 0 12px 10px; }
 
+/* Runtime log */
+.lq-log-box {
+  height: 46vh;
+  min-height: 240px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--lq-radius-sm);
+  border: 1px solid var(--lq-border);
+  background: var(--lq-bg-2);
+  font-family: var(--lq-mono, Consolas, "Courier New", monospace);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.lq-log-line { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }
+.lq-log-time { flex: none; color: var(--lq-muted); font-variant-numeric: tabular-nums; }
+.lq-log-level { flex: none; width: 42px; color: var(--lq-muted); letter-spacing: .04em; }
+.lq-log-text { flex: 1; min-width: 0; color: var(--lq-text); }
+.lq-log-line[data-level="warn"] .lq-log-level,
+.lq-log-line[data-level="warn"] .lq-log-text { color: var(--lq-warn); }
+.lq-log-line[data-level="error"] .lq-log-level,
+.lq-log-line[data-level="error"] .lq-log-text { color: var(--lq-danger); }
+.lq-log-empty { color: var(--lq-muted); }
+
 /* Mentions inside a translation look interactive but are inert: the arrow
  * cursor says so, and clicking raises a reminder every time. */
 .lq-translated [data-lingua-cloned] {
@@ -6974,6 +7165,7 @@ const CONSOLE_PAGES = [
   { id: "targets", labelKey: "nav.targets", icon: "⇄" },
   { id: "preferences", labelKey: "nav.preferences", icon: "⚙" },
   { id: "health", labelKey: "nav.health", icon: "✚" },
+  { id: "logs", labelKey: "nav.logs", icon: "▤" },
   { id: "limits", labelKey: "nav.limitations", icon: "!" },
 ];
 
@@ -7017,6 +7209,9 @@ function ConsoleApp() {
       break;
     case "health":
       body = h(HealthPage, null);
+      break;
+    case "logs":
+      body = h(LogPage, null);
       break;
     case "limits":
       body = h(LimitsPage, null);
@@ -8285,6 +8480,153 @@ function HealthPage() {
     ),
 
     h("div", { style: { marginTop: 20 } }, h(Disclaimer, null))
+  );
+}
+
+/* ===================== src/79-ui-log.js ===================== */
+/* ------------------------------------------------------------------
+ * Lingua — runtime log page
+ *
+ * Shows the in-memory ring buffer and exports it as a text file, so a user
+ * reporting a bug can attach one file instead of retyping console output.
+ * ------------------------------------------------------------------ */
+
+const LOG_LEVELS = ["all", "info", "warn", "error"];
+
+function formatLogTime(at) {
+  try {
+    return new Date(at).toLocaleTimeString();
+  } catch {
+    return String(at);
+  }
+}
+
+function logExportText(entries) {
+  const lines = [
+    `${t("app.name")} ${PLUGIN_VERSION} — ${new Date().toISOString()}`,
+    `locale: ${activeLocale()} · entries: ${entries.length}`,
+    "",
+  ];
+  for (const entry of entries) {
+    lines.push(`[${formatLogTime(entry.at)}] ${entry.level.toUpperCase().padEnd(5)} ${entry.text}`);
+  }
+  return lines.join("\n");
+}
+
+function LogPage() {
+  const react = R();
+  const [entries, setEntries] = react.useState(() => Log.entries());
+  const [level, setLevel] = react.useState("all");
+  const boxRef = react.useRef(null);
+  const pinnedRef = react.useRef(true);
+
+  react.useEffect(() => {
+    let timer = null;
+    const refresh = () => {
+      timer = null;
+      setEntries(Log.entries());
+    };
+    const unsubscribe = Log.subscribe(() => {
+      // Coalesce bursts: a translation can emit several lines at once.
+      if (timer) return;
+      timer = setTimeout(refresh, 250);
+    });
+    return () => {
+      unsubscribe();
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  react.useEffect(() => {
+    const box = boxRef.current;
+    if (!box || !pinnedRef.current) return;
+    box.scrollTop = box.scrollHeight;
+  }, [entries]);
+
+  const visible = entries.filter((entry) => level === "all" || entry.level === level);
+
+  const onScroll = () => {
+    const box = boxRef.current;
+    if (!box) return;
+    pinnedRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+  };
+
+  const copyAll = async () => {
+    try {
+      await navigator.clipboard.writeText(logExportText(entries));
+      LqDialog.toast(t("logs.copied"), "success");
+    } catch {
+      LqDialog.toast(t("common.error"), "error");
+    }
+  };
+
+  const exportAll = () => {
+    try {
+      const blob = new Blob([logExportText(entries)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lingua-log-${dayKeyOf(Date.now())}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      LqDialog.toast(t("logs.exported"), "success");
+    } catch (err) {
+      LqDialog.toast(t("toast.failed", { error: err.message || String(err) }), "error");
+    }
+  };
+
+  return h(
+    "div",
+    null,
+    h(
+      "div",
+      { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 } },
+      h("div", { className: "lq-field-hint" }, t("logs.intro")),
+      h(
+        "div",
+        { style: { display: "flex", gap: 8, flex: "none", alignItems: "center" } },
+        h(Select, {
+          value: level,
+          options: LOG_LEVELS.map((id) => ({
+            value: id,
+            label: id === "all" ? t("logs.level_all") : id.toUpperCase(),
+          })),
+          onChange: setLevel,
+        }),
+        h(Btn, { size: "sm", variant: "secondary", onClick: () => Log.clear() }, t("logs.clear")),
+        h(Btn, { size: "sm", variant: "secondary", onClick: copyAll }, t("logs.copy")),
+        h(Btn, { size: "sm", variant: "primary", onClick: exportAll }, t("logs.export"))
+      )
+    ),
+
+    h(
+      "div",
+      {
+        ref: boxRef,
+        className: "lq-log-box",
+        onScroll,
+      },
+      visible.length
+        ? visible.map((entry, index) =>
+            h(
+              "div",
+              { key: `${entry.at}-${index}`, className: "lq-log-line", "data-level": entry.level },
+              h("span", { className: "lq-log-time" }, formatLogTime(entry.at)),
+              h("span", { className: "lq-log-level" }, entry.level.toUpperCase()),
+              h("span", { className: "lq-log-text" }, entry.text)
+            )
+          )
+        : h("div", { className: "lq-log-empty" }, t("logs.empty"))
+    ),
+
+    h(
+      "div",
+      { style: { marginTop: 8, display: "flex", justifyContent: "space-between" } },
+      h("span", { className: "lq-field-hint" }, t("logs.note")),
+      h("span", { className: "lq-field-hint" }, `${visible.length} / ${entries.length}`)
+    )
   );
 }
 
@@ -9850,6 +10192,7 @@ const MessageTranslation = {
     const variant = translationVariant();
     const cached = force ? null : TranslationCache.get(target.id, raw, variant);
     if (cached) {
+      Log.info("translate cache hit", target.id);
       this.apply(li, content, entry, cached, target, raw, rich.parts);
       syncMessageBadge(li);
       return;
@@ -9875,6 +10218,7 @@ const MessageTranslation = {
       TranslationCache.set(target.id, raw, translated, variant);
       this.apply(li, content, entry, translated, target, raw, rich.parts);
     } catch (err) {
+      Log.warn("translate failed", err && err.message ? err.message : String(err));
       this.restore(li);
       LqDialog.toast(t("translate.failed", { error: err.message || String(err) }), "error");
     } finally {
@@ -9951,6 +10295,7 @@ async function translateMessageText(rawText, target) {
 
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
+    Log.info("translate", "mt", `chars=${rawText.length}`, `lang=${targetLang}`);
     const out = await MT.translate(guarded.masked, "auto", targetLang);
     return restoreProtected(out || "", guarded.tokens);
   }
@@ -9973,6 +10318,7 @@ async function translateMessageText(rawText, target) {
     category: RequestCategory.TRANSLATE,
   });
 
+  Log.info("translate", "ai", resolved.model.id, `chars=${rawText.length}`, `lang=${targetLang}`, `out=${(result.text || "").length}`);
   return restoreProtected(result.text || "", guarded.tokens);
 }
 
@@ -11245,6 +11591,7 @@ class LinguaPlugin {  constructor(meta) {
  */
 LinguaPlugin.__debug = {
   PLUGIN_VERSION,
+  Log,
   complete,
   buildChatPayload,
   registerDiscoveredModels,

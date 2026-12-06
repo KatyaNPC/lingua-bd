@@ -597,6 +597,25 @@ test("each provider gets its own billing page", () => {
   eq(D.billingUrlFor(null), "");
 });
 
+test("the log buffer records entries, notifies, and clears", () => {
+  const seen = [];
+  const off = D.Log.subscribe((entry) => seen.push(entry));
+
+  D.Log.clear();
+  D.Log.info("hello", 42, { ok: true });
+  off();
+
+  const entries = D.Log.entries();
+  eq(entries.length, 1);
+  eq(entries[0].level, "info");
+  if (!entries[0].text.includes("hello")) throw new Error("message was not recorded");
+  if (!entries[0].text.includes("42")) throw new Error("extra args were not recorded");
+  if (!seen.some((entry) => entry && entry.text.includes("hello"))) throw new Error("subscriber was not notified");
+
+  D.Log.clear();
+  eq(D.Log.entries().length, 0);
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

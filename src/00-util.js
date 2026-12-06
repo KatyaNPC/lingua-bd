@@ -14,22 +14,90 @@ const DATA_VERSION = 1;
 /** Localized: shown everywhere an AI surface appears. */
 const AI_DISCLAIMER_KEY = "disclaimer.ai_may_be_wrong";
 
+/**
+ * Logger with an in-memory ring buffer.
+ *
+ * Everything also goes to BetterDiscord's own logger, but the console page
+ * needs recent history to show and export, so the last entries are kept here.
+ * Rules: never log message bodies or API keys — lengths and ids only.
+ */
 const Log = {
+  buffer: [],
+  MAX: 800,
+  listeners: new Set(),
+
+  format(args) {
+    return args
+      .map((value) => {
+        if (value instanceof Error) {
+          const frame = value.stack ? String(value.stack).split("\n")[1] : "";
+          return `${value.message}${frame ? " |" + frame.trim() : ""}`;
+        }
+        if (typeof value === "string") return value;
+        try {
+          const text = JSON.stringify(value);
+          return text && text.length > 300 ? text.slice(0, 300) + "…" : String(text);
+        } catch {
+          return String(value);
+        }
+      })
+      .join(" ");
+  },
+
+  push(level, args) {
+    const entry = { level, at: Date.now(), text: this.format(args) };
+    this.buffer.push(entry);
+    if (this.buffer.length > this.MAX) this.buffer.splice(0, this.buffer.length - this.MAX);
+    for (const listener of this.listeners) {
+      try {
+        listener(entry);
+      } catch {
+        /* a broken listener must not break logging */
+      }
+    }
+    return entry;
+  },
+
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  },
+
+  entries() {
+    return this.buffer.slice();
+  },
+
+  clear() {
+    this.buffer = [];
+    for (const listener of this.listeners) {
+      try {
+        listener(null);
+      } catch {
+        /* ignore */
+      }
+    }
+  },
+
   info(...a) {
+    this.push("info", a);
     try {
       BdApi.Logger.info(PLUGIN_ID, ...a);
     } catch {
       console.log("[Lingua]", ...a);
     }
   },
+
   warn(...a) {
+    this.push("warn", a);
     try {
       BdApi.Logger.warn(PLUGIN_ID, ...a);
     } catch {
       console.warn("[Lingua]", ...a);
     }
   },
+
   error(...a) {
+    this.push("error", a);
     try {
       BdApi.Logger.error(PLUGIN_ID, ...a);
     } catch {

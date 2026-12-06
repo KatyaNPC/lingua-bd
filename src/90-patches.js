@@ -463,6 +463,7 @@ const MessageTranslation = {
     const variant = translationVariant();
     const cached = force ? null : TranslationCache.get(target.id, raw, variant);
     if (cached) {
+      Log.info("translate cache hit", target.id);
       this.apply(li, content, entry, cached, target, raw, rich.parts);
       syncMessageBadge(li);
       return;
@@ -488,6 +489,7 @@ const MessageTranslation = {
       TranslationCache.set(target.id, raw, translated, variant);
       this.apply(li, content, entry, translated, target, raw, rich.parts);
     } catch (err) {
+      Log.warn("translate failed", err && err.message ? err.message : String(err));
       this.restore(li);
       LqDialog.toast(t("translate.failed", { error: err.message || String(err) }), "error");
     } finally {
@@ -564,6 +566,7 @@ async function translateMessageText(rawText, target) {
 
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
+    Log.info("translate", "mt", `chars=${rawText.length}`, `lang=${targetLang}`);
     const out = await MT.translate(guarded.masked, "auto", targetLang);
     return restoreProtected(out || "", guarded.tokens);
   }
@@ -586,6 +589,7 @@ async function translateMessageText(rawText, target) {
     category: RequestCategory.TRANSLATE,
   });
 
+  Log.info("translate", "ai", resolved.model.id, `chars=${rawText.length}`, `lang=${targetLang}`, `out=${(result.text || "").length}`);
   return restoreProtected(result.text || "", guarded.tokens);
 }
 
