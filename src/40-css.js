@@ -679,7 +679,10 @@ const LINGUA_CSS = `
 .lq-log-line[data-level="warn"] .lq-log-text { color: var(--lq-warn); }
 .lq-log-line[data-level="error"] .lq-log-level,
 .lq-log-line[data-level="error"] .lq-log-text { color: var(--lq-danger); }
+.lq-log-line[data-level="debug"] .lq-log-level,
+.lq-log-line[data-level="debug"] .lq-log-text { color: var(--lq-muted); }
 .lq-log-empty { color: var(--lq-muted); }
+.lq-log-count { flex: none; color: var(--lq-warn); font-variant-numeric: tabular-nums; }
 
 /* Mentions inside a translation look interactive but are inert: the arrow
  * cursor says so, and clicking raises a reminder every time. */

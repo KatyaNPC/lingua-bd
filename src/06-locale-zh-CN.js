@@ -10,7 +10,7 @@ registerLocale("zh-CN", {
   "nav.targets": "翻译目标",
   "nav.preferences": "偏好设置",
   "nav.logs": "运行日志",
-  "logs.intro": "运行时日志，保留最近 800 条。只记录长度与状态，不记录消息正文和 API Key。",
+  "logs.intro": "运行时日志，保留最近 1200 条。只记录长度与状态，不记录消息正文和 API Key。",
   "logs.level_all": "全部",
   "logs.clear": "清空",
   "logs.copy": "复制",

@@ -11,7 +11,7 @@ registerLocale("pt-BR", {
   "nav.targets": "Estilos de tradução",
   "nav.preferences": "Preferências",
   "nav.logs": "Registro",
-  "logs.intro": "Registro de execução, últimas 800 entradas. Só comprimentos e estados — nunca o texto nem as chaves.",
+  "logs.intro": "Registro de execução, últimas 1200 entradas. Só comprimentos e estados — nunca o texto nem as chaves.",
   "logs.level_all": "Tudo",
   "logs.clear": "Limpar",
   "logs.copy": "Copiar",

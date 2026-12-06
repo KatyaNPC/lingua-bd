@@ -60,7 +60,7 @@ registerLocale("en", {
   "nav.targets": "Translation targets",
   "nav.preferences": "Preferences",
   "nav.logs": "Logs",
-  "logs.intro": "Runtime log, last 800 entries. Lengths and states only — never message text or API keys.",
+  "logs.intro": "Runtime log, last 1200 entries. Lengths and states only — never message text or API keys.",
   "logs.level_all": "All",
   "logs.clear": "Clear",
   "logs.copy": "Copy",

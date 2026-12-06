@@ -10,7 +10,7 @@ registerLocale("zh-TW", {
   "nav.targets": "翻譯目標",
   "nav.preferences": "偏好設定",
   "nav.logs": "執行日誌",
-  "logs.intro": "執行時日誌，保留最近 800 筆。只記錄長度與狀態，不記錄訊息內容與 API Key。",
+  "logs.intro": "執行時日誌，保留最近 1200 筆。只記錄長度與狀態，不記錄訊息內容與 API Key。",
   "logs.level_all": "全部",
   "logs.clear": "清除",
   "logs.copy": "複製",

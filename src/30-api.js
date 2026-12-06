@@ -337,6 +337,7 @@ async function translateText(opts) {
   const { provider, modelEntry, text, systemPrompt, targetLang, category } = opts;
 
   const messages = buildTranslationMessages(systemPrompt, text);
+  const started = Date.now();
 
   const result = await complete({
     provider,
@@ -348,6 +349,7 @@ async function translateText(opts) {
     stream: false,
   });
 
+  const ms = Date.now() - started;
   const reported = !!result.usage.reported;
   // When the gateway hides usage, fall back to a local estimate so the
   // request is still counted — clearly marked as an estimate, never as truth.
@@ -364,7 +366,13 @@ async function translateText(opts) {
     estimated: !reported,
   });
 
-  return { text: stripTranslationWrapping(result.text), usage, estimated: !reported };
+  return {
+    text: stripTranslationWrapping(result.text),
+    usage,
+    estimated: !reported,
+    finishReason: result.finishReason || "",
+    ms,
+  };
 }
 
 /* ------------------------------------------------------------------ */

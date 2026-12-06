@@ -182,16 +182,19 @@ async function checkForUpdate(options) {
   if (!latest || !latest.tag) return null;
 
   if (!isNewerVersion(latest.tag, PLUGIN_VERSION)) {
+    Log.info(`update check: current=${PLUGIN_VERSION} latest=${latest.tag} up-to-date`);
     if (manual) LqDialog.toast(t("update.up_to_date", { version: PLUGIN_VERSION }), "success");
     return null;
   }
 
   const ignored = (settings.update && settings.update.ignoredVersion) || "";
   if (ignored === latest.tag) {
+    Log.info(`update check: latest=${latest.tag} ignored by user`);
     if (manual) LqDialog.toast(t("update.ignored", { version: latest.tag }), "info");
     return null;
   }
 
+  Log.info(`update check: latest=${latest.tag} newer than ${PLUGIN_VERSION}`);
   showUpdateDialog(latest);
   return latest;
 }

@@ -11,7 +11,7 @@ registerLocale("de", {
   "nav.targets": "Übersetzungsstile",
   "nav.preferences": "Einstellungen",
   "nav.logs": "Protokoll",
-  "logs.intro": "Laufzeitprotokoll, letzte 800 Einträge. Nur Längen und Zustände — nie Nachrichtentext oder Schlüssel.",
+  "logs.intro": "Laufzeitprotokoll, letzte 1200 Einträge. Nur Längen und Zustände — nie Nachrichtentext oder Schlüssel.",
   "logs.level_all": "Alle",
   "logs.clear": "Leeren",
   "logs.copy": "Kopieren",

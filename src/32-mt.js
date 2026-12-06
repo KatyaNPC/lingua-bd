@@ -207,12 +207,18 @@ const MT = {
 
     for (let i = 0; i < order.length; i++) {
       const engine = order[i];
+      const started = Date.now();
       try {
-        return await this.byEngine(engine, text, from, to);
+        const out = await this.byEngine(engine, text, from, to);
+        Log.debug(`mt engine=${engine} ok chars=${text.length} ${Date.now() - started}ms`);
+        return out;
       } catch (err) {
         lastError = err;
+        const ms = Date.now() - started;
         if (i < order.length - 1) {
-          Log.warn(`MT ${engine} failed, trying next:`, err.message || String(err));
+          Log.warn(`mt engine=${engine} failed ${ms}ms, trying next: ${err.message || String(err)}`);
+        } else {
+          Log.warn(`mt engine=${engine} failed ${ms}ms (last engine): ${err.message || String(err)}`);
         }
       }
     }

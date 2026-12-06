@@ -48,9 +48,12 @@ function ProvidersPage() {
 
   const runTest = async (provider) => {
     setTesting(provider.id);
+    const started = Date.now();
     try {
       const result = await testProvider(provider);
+      const ms = Date.now() - started;
       if (result.ok) {
+        Log.info(`provider test ok ${provider.name} models=${result.count} ${ms}ms`);
         // Registering discovered ids here is what makes the model picker
         // usable for relays whose ids exist in no built-in table.
         const added = registerDiscoveredModels(provider, result.allIds || []);
@@ -60,6 +63,7 @@ function ProvidersPage() {
         );
         UiBus.emit();
       } else {
+        Log.warn(`provider test failed ${provider.name} ${ms}ms: ${result.error}`);
         LqDialog.toast(t("providers.test_fail", { error: result.error }), "error");
       }
     } finally {

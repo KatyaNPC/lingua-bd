@@ -11,7 +11,7 @@ registerLocale("ko", {
   "nav.targets": "번역 스타일",
   "nav.preferences": "설정",
   "nav.logs": "로그",
-  "logs.intro": "실행 로그(최근 800개). 길이와 상태만 기록하며 본문과 API 키는 기록하지 않습니다.",
+  "logs.intro": "실행 로그(최근 1200개). 길이와 상태만 기록하며 본문과 API 키는 기록하지 않습니다.",
   "logs.level_all": "전체",
   "logs.clear": "지우기",
   "logs.copy": "복사",

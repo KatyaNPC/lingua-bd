@@ -563,34 +563,78 @@ async function translateMessageText(rawText, target) {
   const targetLang = incomingTargetLang();
 
   const guarded = extractProtected(rawText);
+  const req = makeReqId();
+  const started = Date.now();
+  const chars = String(rawText || "").length;
+
+  Log.debug(
+    `req=${req} style=${target ? target.id : "-"} in-target=${targetLang} chars=${chars} protected=${guarded.tokens.length}`
+  );
 
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
-    Log.info("translate", "mt", `chars=${rawText.length}`, `lang=${targetLang}`);
-    const out = await MT.translate(guarded.masked, "auto", targetLang);
-    return restoreProtected(out || "", guarded.tokens);
+    const engine = mtConfig().engine || "mymemory";
+    try {
+      const out = await MT.translate(guarded.masked, "auto", targetLang);
+      const ms = Date.now() - started;
+      Log.info(
+        `req=${req} mt engine=${engine} lang=${targetLang} chars=${chars} out=${(out || "").length} ${ms}ms`
+      );
+      return restoreProtected(out || "", guarded.tokens);
+    } catch (err) {
+      const ms = Date.now() - started;
+      Log.warn(
+        `req=${req} mt failed engine=${engine} lang=${targetLang} chars=${chars} ${ms}ms: ${err && err.message ? err.message : err}`
+      );
+      throw err;
+    }
   }
 
   const ref = settings.translate.modelRef || pickDefaultModels().translate;
   const resolved = ref ? resolveModelRef(ref) : null;
-  if (!resolved) throw new Error(t("chat.configure_first"));
+  if (!resolved) {
+    Log.warn(`req=${req} no model configured — cannot translate`);
+    throw new Error(t("chat.configure_first"));
+  }
 
   const prompt = fillTargetPrompt(
     (target && target.prompt) || "Translate between Chinese and English.",
     { targetLang: languageLabel(targetLang) }
   );
 
-  const result = await translateText({
-    provider: resolved.provider,
-    modelEntry: resolved.model,
-    text: guarded.masked,
-    systemPrompt: prompt,
-    targetLang,
-    category: RequestCategory.TRANSLATE,
-  });
+  Log.debug(
+    `req=${req} provider=${resolved.provider.name} model=${resolved.model.id} prompt=${prompt.length} chars`
+  );
 
-  Log.info("translate", "ai", resolved.model.id, `chars=${rawText.length}`, `lang=${targetLang}`, `out=${(result.text || "").length}`);
-  return restoreProtected(result.text || "", guarded.tokens);
+  try {
+    const result = await translateText({
+      provider: resolved.provider,
+      modelEntry: resolved.model,
+      text: guarded.masked,
+      systemPrompt: prompt,
+      targetLang,
+      category: RequestCategory.TRANSLATE,
+    });
+
+    const outLength = (result.text || "").length;
+    const tokens = `${result.usage.prompt}/${result.usage.completion}${result.estimated ? "≈" : ""}`;
+
+    Log.info(
+      `req=${req} ai ${resolved.provider.name}/${resolved.model.id} lang=${targetLang} chars=${chars} out=${outLength} tokens=${tokens} finish=${result.finishReason || "-"} ${result.ms}ms`
+    );
+
+    if (result.finishReason === "length") {
+      Log.warn(`req=${req} output hit the token limit (finish=length) — the translation is probably cut off`);
+    }
+
+    return restoreProtected(result.text || "", guarded.tokens);
+  } catch (err) {
+    const ms = Date.now() - started;
+    Log.warn(
+      `req=${req} ai failed ${resolved.provider.name}/${resolved.model.id} lang=${targetLang} status=${err && err.status ? err.status : "-"} ${ms}ms: ${err && err.message ? err.message : err}`
+    );
+    throw err;
+  }
 }
 
 /** The target used by the one-click hover chip. */

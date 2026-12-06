@@ -616,6 +616,22 @@ test("the log buffer records entries, notifies, and clears", () => {
   eq(D.Log.entries().length, 0);
 });
 
+test("repeated identical lines collapse instead of flooding the buffer", () => {
+  D.Log.clear();
+  D.Log.warn("same failure");
+  D.Log.warn("same failure");
+  D.Log.warn("same failure");
+
+  const entries = D.Log.entries();
+  eq(entries.length, 1);
+  eq(entries[0].count, 3);
+
+  // a different line still gets its own entry
+  D.Log.warn("other failure");
+  eq(D.Log.entries().length, 2);
+  D.Log.clear();
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

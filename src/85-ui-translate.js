@@ -161,9 +161,15 @@ const TranslateBar = {
         if (this.stopped) return;
         if (!getSettings().translate.enabled) return;
         const editor = readEditorEl();
-        if (!editor) return;
+        if (!editor) {
+          Log.debug("translate bar: editor not found");
+          return;
+        }
         const form = editor.closest("form");
-        if (!form) return;
+        if (!form) {
+          Log.debug("translate bar: form not found");
+          return;
+        }
 
         // If a bar is already there, leave it completely alone. Every kind of
         // "keep it in sync" work here turned into a trap: touching the bar on
@@ -182,6 +188,10 @@ const TranslateBar = {
         }
 
         form.insertBefore(this.buildBar(), form.firstChild);
+        if (!this.loggedInjected) {
+          this.loggedInjected = true;
+          Log.info("translate bar injected");
+        }
       } catch (err) {
         Log.warn("translate bar injection failed", err);
       }

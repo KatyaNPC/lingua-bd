@@ -23,7 +23,7 @@ const AI_DISCLAIMER_KEY = "disclaimer.ai_may_be_wrong";
  */
 const Log = {
   buffer: [],
-  MAX: 800,
+  MAX: 1200,
   listeners: new Set(),
 
   format(args) {
@@ -44,10 +44,7 @@ const Log = {
       .join(" ");
   },
 
-  push(level, args) {
-    const entry = { level, at: Date.now(), text: this.format(args) };
-    this.buffer.push(entry);
-    if (this.buffer.length > this.MAX) this.buffer.splice(0, this.buffer.length - this.MAX);
+  notify(entry) {
     for (const listener of this.listeners) {
       try {
         listener(entry);
@@ -55,7 +52,37 @@ const Log = {
         /* a broken listener must not break logging */
       }
     }
+  },
+
+  push(level, args) {
+    const text = this.format(args);
+    const now = Date.now();
+
+    // Collapse an identical line repeating within a few seconds: a broken
+    // loop should not be able to flush the whole buffer.
+    const last = this.buffer[this.buffer.length - 1];
+    if (last && last.level === level && last.text === text && now - last.at < 5000) {
+      last.count = (last.count || 1) + 1;
+      last.at = now;
+      this.notify(last);
+      return last;
+    }
+
+    const entry = { level, at: now, text, count: 1 };
+    this.buffer.push(entry);
+    if (this.buffer.length > this.MAX) this.buffer.splice(0, this.buffer.length - this.MAX);
+    this.notify(entry);
     return entry;
+  },
+
+  /** Verbose line, only kept while "advanced.debug" is on. */
+  debug(...args) {
+    try {
+      if (!getSettings().advanced.debug) return null;
+    } catch {
+      return null;
+    }
+    return this.push("debug", args);
   },
 
   subscribe(listener) {
@@ -69,13 +96,7 @@ const Log = {
 
   clear() {
     this.buffer = [];
-    for (const listener of this.listeners) {
-      try {
-        listener(null);
-      } catch {
-        /* ignore */
-      }
-    }
+    this.notify(null);
   },
 
   info(...a) {
@@ -105,6 +126,13 @@ const Log = {
     }
   },
 };
+
+/** Short id so every line of one request can be read together. */
+let _reqSeq = 0;
+function makeReqId() {
+  _reqSeq = (_reqSeq + 1) % 100000;
+  return `r${_reqSeq.toString(36)}${Math.floor(Math.random() * 36).toString(36)}`;
+}
 
 function uuid() {
   try {

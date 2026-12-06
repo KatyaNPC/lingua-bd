@@ -11,7 +11,7 @@ registerLocale("fr", {
   "nav.targets": "Styles de traduction",
   "nav.preferences": "Préférences",
   "nav.logs": "Journal",
-  "logs.intro": "Journal d'exécution, 800 dernières entrées. Longueurs et états uniquement — jamais le texte ni les clés.",
+  "logs.intro": "Journal d'exécution, 1200 dernières entrées. Longueurs et états uniquement — jamais le texte ni les clés.",
   "logs.level_all": "Tout",
   "logs.clear": "Effacer",
   "logs.copy": "Copier",

@@ -37,7 +37,7 @@ const AI_DISCLAIMER_KEY = "disclaimer.ai_may_be_wrong";
  */
 const Log = {
   buffer: [],
-  MAX: 800,
+  MAX: 1200,
   listeners: new Set(),
 
   format(args) {
@@ -58,10 +58,7 @@ const Log = {
       .join(" ");
   },
 
-  push(level, args) {
-    const entry = { level, at: Date.now(), text: this.format(args) };
-    this.buffer.push(entry);
-    if (this.buffer.length > this.MAX) this.buffer.splice(0, this.buffer.length - this.MAX);
+  notify(entry) {
     for (const listener of this.listeners) {
       try {
         listener(entry);
@@ -69,7 +66,37 @@ const Log = {
         /* a broken listener must not break logging */
       }
     }
+  },
+
+  push(level, args) {
+    const text = this.format(args);
+    const now = Date.now();
+
+    // Collapse an identical line repeating within a few seconds: a broken
+    // loop should not be able to flush the whole buffer.
+    const last = this.buffer[this.buffer.length - 1];
+    if (last && last.level === level && last.text === text && now - last.at < 5000) {
+      last.count = (last.count || 1) + 1;
+      last.at = now;
+      this.notify(last);
+      return last;
+    }
+
+    const entry = { level, at: now, text, count: 1 };
+    this.buffer.push(entry);
+    if (this.buffer.length > this.MAX) this.buffer.splice(0, this.buffer.length - this.MAX);
+    this.notify(entry);
     return entry;
+  },
+
+  /** Verbose line, only kept while "advanced.debug" is on. */
+  debug(...args) {
+    try {
+      if (!getSettings().advanced.debug) return null;
+    } catch {
+      return null;
+    }
+    return this.push("debug", args);
   },
 
   subscribe(listener) {
@@ -83,13 +110,7 @@ const Log = {
 
   clear() {
     this.buffer = [];
-    for (const listener of this.listeners) {
-      try {
-        listener(null);
-      } catch {
-        /* ignore */
-      }
-    }
+    this.notify(null);
   },
 
   info(...a) {
@@ -119,6 +140,13 @@ const Log = {
     }
   },
 };
+
+/** Short id so every line of one request can be read together. */
+let _reqSeq = 0;
+function makeReqId() {
+  _reqSeq = (_reqSeq + 1) % 100000;
+  return `r${_reqSeq.toString(36)}${Math.floor(Math.random() * 36).toString(36)}`;
+}
 
 function uuid() {
   try {
@@ -601,7 +629,7 @@ registerLocale("en", {
   "nav.targets": "Translation targets",
   "nav.preferences": "Preferences",
   "nav.logs": "Logs",
-  "logs.intro": "Runtime log, last 800 entries. Lengths and states only — never message text or API keys.",
+  "logs.intro": "Runtime log, last 1200 entries. Lengths and states only — never message text or API keys.",
   "logs.level_all": "All",
   "logs.clear": "Clear",
   "logs.copy": "Copy",
@@ -905,7 +933,7 @@ registerLocale("de", {
   "nav.targets": "Übersetzungsstile",
   "nav.preferences": "Einstellungen",
   "nav.logs": "Protokoll",
-  "logs.intro": "Laufzeitprotokoll, letzte 800 Einträge. Nur Längen und Zustände — nie Nachrichtentext oder Schlüssel.",
+  "logs.intro": "Laufzeitprotokoll, letzte 1200 Einträge. Nur Längen und Zustände — nie Nachrichtentext oder Schlüssel.",
   "logs.level_all": "Alle",
   "logs.clear": "Leeren",
   "logs.copy": "Kopieren",
@@ -1191,7 +1219,7 @@ registerLocale("es", {
   "nav.targets": "Estilos de traducción",
   "nav.preferences": "Preferencias",
   "nav.logs": "Registro",
-  "logs.intro": "Registro de ejecución, últimas 800 entradas. Solo longitudes y estados: nunca el texto ni las claves.",
+  "logs.intro": "Registro de ejecución, últimas 1200 entradas. Solo longitudes y estados: nunca el texto ni las claves.",
   "logs.level_all": "Todo",
   "logs.clear": "Borrar",
   "logs.copy": "Copiar",
@@ -1477,7 +1505,7 @@ registerLocale("fr", {
   "nav.targets": "Styles de traduction",
   "nav.preferences": "Préférences",
   "nav.logs": "Journal",
-  "logs.intro": "Journal d'exécution, 800 dernières entrées. Longueurs et états uniquement — jamais le texte ni les clés.",
+  "logs.intro": "Journal d'exécution, 1200 dernières entrées. Longueurs et états uniquement — jamais le texte ni les clés.",
   "logs.level_all": "Tout",
   "logs.clear": "Effacer",
   "logs.copy": "Copier",
@@ -1763,7 +1791,7 @@ registerLocale("ja", {
   "nav.targets": "翻訳スタイル",
   "nav.preferences": "設定",
   "nav.logs": "ログ",
-  "logs.intro": "実行ログ（最新 800 件）。長さと状態のみを記録し、本文や API キーは記録しません。",
+  "logs.intro": "実行ログ（最新 1200 件）。長さと状態のみを記録し、本文や API キーは記録しません。",
   "logs.level_all": "すべて",
   "logs.clear": "消去",
   "logs.copy": "コピー",
@@ -2049,7 +2077,7 @@ registerLocale("ko", {
   "nav.targets": "번역 스타일",
   "nav.preferences": "설정",
   "nav.logs": "로그",
-  "logs.intro": "실행 로그(최근 800개). 길이와 상태만 기록하며 본문과 API 키는 기록하지 않습니다.",
+  "logs.intro": "실행 로그(최근 1200개). 길이와 상태만 기록하며 본문과 API 키는 기록하지 않습니다.",
   "logs.level_all": "전체",
   "logs.clear": "지우기",
   "logs.copy": "복사",
@@ -2335,7 +2363,7 @@ registerLocale("pt-BR", {
   "nav.targets": "Estilos de tradução",
   "nav.preferences": "Preferências",
   "nav.logs": "Registro",
-  "logs.intro": "Registro de execução, últimas 800 entradas. Só comprimentos e estados — nunca o texto nem as chaves.",
+  "logs.intro": "Registro de execução, últimas 1200 entradas. Só comprimentos e estados — nunca o texto nem as chaves.",
   "logs.level_all": "Tudo",
   "logs.clear": "Limpar",
   "logs.copy": "Copiar",
@@ -2621,7 +2649,7 @@ registerLocale("ru", {
   "nav.targets": "Стили перевода",
   "nav.preferences": "Настройки",
   "nav.logs": "Журнал",
-  "logs.intro": "Журнал выполнения, последние 800 записей. Только длина и состояние — без текста сообщений и ключей.",
+  "logs.intro": "Журнал выполнения, последние 1200 записей. Только длина и состояние — без текста сообщений и ключей.",
   "logs.level_all": "Все",
   "logs.clear": "Очистить",
   "logs.copy": "Копировать",
@@ -2906,7 +2934,7 @@ registerLocale("zh-CN", {
   "nav.targets": "翻译目标",
   "nav.preferences": "偏好设置",
   "nav.logs": "运行日志",
-  "logs.intro": "运行时日志，保留最近 800 条。只记录长度与状态，不记录消息正文和 API Key。",
+  "logs.intro": "运行时日志，保留最近 1200 条。只记录长度与状态，不记录消息正文和 API Key。",
   "logs.level_all": "全部",
   "logs.clear": "清空",
   "logs.copy": "复制",
@@ -3211,7 +3239,7 @@ registerLocale("zh-TW", {
   "nav.targets": "翻譯目標",
   "nav.preferences": "偏好設定",
   "nav.logs": "執行日誌",
-  "logs.intro": "執行時日誌，保留最近 800 筆。只記錄長度與狀態，不記錄訊息內容與 API Key。",
+  "logs.intro": "執行時日誌，保留最近 1200 筆。只記錄長度與狀態，不記錄訊息內容與 API Key。",
   "logs.level_all": "全部",
   "logs.clear": "清除",
   "logs.copy": "複製",
@@ -4100,28 +4128,32 @@ function detectAndFreezeLocale() {
   const candidates = [];
 
   try {
-    const discordLocale = getPath(BdApi.Webpack.getStore?.("LocaleStore"), "locale") ||
+    const discordLocale =
+      getPath(BdApi.Webpack.getStore?.("LocaleStore"), "locale") ||
       getPath(BdApi.Webpack.getStore?.("UserStore"), "getLocale");
-    if (typeof discordLocale === "string") candidates.push(discordLocale);
+    if (typeof discordLocale === "string") candidates.push({ value: discordLocale, source: "discord" });
   } catch {
     /* ignore */
   }
 
   try {
-    if (navigator && navigator.language) candidates.push(navigator.language);
+    if (navigator && navigator.language) candidates.push({ value: navigator.language, source: "system" });
   } catch {
     /* ignore */
   }
 
   let picked = "en";
-  for (const raw of candidates) {
-    const normalized = normalizeUiLocale(raw);
+  let source = "fallback";
+  for (const candidate of candidates) {
+    const normalized = normalizeUiLocale(candidate.value);
     if (normalized) {
       picked = normalized;
+      source = candidate.source;
       break;
     }
   }
 
+  Log.info(`locale detected: ${picked} (from ${source})`);
   saveSettings({ uiLocale: picked, localeDetected: true });
   return picked;
 }
@@ -5042,6 +5074,7 @@ async function translateText(opts) {
   const { provider, modelEntry, text, systemPrompt, targetLang, category } = opts;
 
   const messages = buildTranslationMessages(systemPrompt, text);
+  const started = Date.now();
 
   const result = await complete({
     provider,
@@ -5053,6 +5086,7 @@ async function translateText(opts) {
     stream: false,
   });
 
+  const ms = Date.now() - started;
   const reported = !!result.usage.reported;
   // When the gateway hides usage, fall back to a local estimate so the
   // request is still counted — clearly marked as an estimate, never as truth.
@@ -5069,7 +5103,13 @@ async function translateText(opts) {
     estimated: !reported,
   });
 
-  return { text: stripTranslationWrapping(result.text), usage, estimated: !reported };
+  return {
+    text: stripTranslationWrapping(result.text),
+    usage,
+    estimated: !reported,
+    finishReason: result.finishReason || "",
+    ms,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -5317,12 +5357,18 @@ const MT = {
 
     for (let i = 0; i < order.length; i++) {
       const engine = order[i];
+      const started = Date.now();
       try {
-        return await this.byEngine(engine, text, from, to);
+        const out = await this.byEngine(engine, text, from, to);
+        Log.debug(`mt engine=${engine} ok chars=${text.length} ${Date.now() - started}ms`);
+        return out;
       } catch (err) {
         lastError = err;
+        const ms = Date.now() - started;
         if (i < order.length - 1) {
-          Log.warn(`MT ${engine} failed, trying next:`, err.message || String(err));
+          Log.warn(`mt engine=${engine} failed ${ms}ms, trying next: ${err.message || String(err)}`);
+        } else {
+          Log.warn(`mt engine=${engine} failed ${ms}ms (last engine): ${err.message || String(err)}`);
         }
       }
     }
@@ -5581,16 +5627,19 @@ async function checkForUpdate(options) {
   if (!latest || !latest.tag) return null;
 
   if (!isNewerVersion(latest.tag, PLUGIN_VERSION)) {
+    Log.info(`update check: current=${PLUGIN_VERSION} latest=${latest.tag} up-to-date`);
     if (manual) LqDialog.toast(t("update.up_to_date", { version: PLUGIN_VERSION }), "success");
     return null;
   }
 
   const ignored = (settings.update && settings.update.ignoredVersion) || "";
   if (ignored === latest.tag) {
+    Log.info(`update check: latest=${latest.tag} ignored by user`);
     if (manual) LqDialog.toast(t("update.ignored", { version: latest.tag }), "info");
     return null;
   }
 
+  Log.info(`update check: latest=${latest.tag} newer than ${PLUGIN_VERSION}`);
   showUpdateDialog(latest);
   return latest;
 }
@@ -6445,7 +6494,10 @@ const LINGUA_CSS = `
 .lq-log-line[data-level="warn"] .lq-log-text { color: var(--lq-warn); }
 .lq-log-line[data-level="error"] .lq-log-level,
 .lq-log-line[data-level="error"] .lq-log-text { color: var(--lq-danger); }
+.lq-log-line[data-level="debug"] .lq-log-level,
+.lq-log-line[data-level="debug"] .lq-log-text { color: var(--lq-muted); }
 .lq-log-empty { color: var(--lq-muted); }
+.lq-log-count { flex: none; color: var(--lq-warn); font-variant-numeric: tabular-nums; }
 
 /* Mentions inside a translation look interactive but are inert: the arrow
  * cursor says so, and clicking raises a reminder every time. */
@@ -7609,9 +7661,12 @@ function ProvidersPage() {
 
   const runTest = async (provider) => {
     setTesting(provider.id);
+    const started = Date.now();
     try {
       const result = await testProvider(provider);
+      const ms = Date.now() - started;
       if (result.ok) {
+        Log.info(`provider test ok ${provider.name} models=${result.count} ${ms}ms`);
         // Registering discovered ids here is what makes the model picker
         // usable for relays whose ids exist in no built-in table.
         const added = registerDiscoveredModels(provider, result.allIds || []);
@@ -7621,6 +7676,7 @@ function ProvidersPage() {
         );
         UiBus.emit();
       } else {
+        Log.warn(`provider test failed ${provider.name} ${ms}ms: ${result.error}`);
         LqDialog.toast(t("providers.test_fail", { error: result.error }), "error");
       }
     } finally {
@@ -8491,7 +8547,7 @@ function HealthPage() {
  * reporting a bug can attach one file instead of retyping console output.
  * ------------------------------------------------------------------ */
 
-const LOG_LEVELS = ["all", "info", "warn", "error"];
+const LOG_LEVELS = ["all", "debug", "info", "warn", "error"];
 
 function formatLogTime(at) {
   try {
@@ -8615,7 +8671,8 @@ function LogPage() {
               { key: `${entry.at}-${index}`, className: "lq-log-line", "data-level": entry.level },
               h("span", { className: "lq-log-time" }, formatLogTime(entry.at)),
               h("span", { className: "lq-log-level" }, entry.level.toUpperCase()),
-              h("span", { className: "lq-log-text" }, entry.text)
+              h("span", { className: "lq-log-text" }, entry.text),
+              entry.count > 1 ? h("span", { className: "lq-log-count" }, `×${entry.count}`) : null
             )
           )
         : h("div", { className: "lq-log-empty" }, t("logs.empty"))
@@ -9383,9 +9440,15 @@ const TranslateBar = {
         if (this.stopped) return;
         if (!getSettings().translate.enabled) return;
         const editor = readEditorEl();
-        if (!editor) return;
+        if (!editor) {
+          Log.debug("translate bar: editor not found");
+          return;
+        }
         const form = editor.closest("form");
-        if (!form) return;
+        if (!form) {
+          Log.debug("translate bar: form not found");
+          return;
+        }
 
         // If a bar is already there, leave it completely alone. Every kind of
         // "keep it in sync" work here turned into a trap: touching the bar on
@@ -9404,6 +9467,10 @@ const TranslateBar = {
         }
 
         form.insertBefore(this.buildBar(), form.firstChild);
+        if (!this.loggedInjected) {
+          this.loggedInjected = true;
+          Log.info("translate bar injected");
+        }
       } catch (err) {
         Log.warn("translate bar injection failed", err);
       }
@@ -10292,34 +10359,78 @@ async function translateMessageText(rawText, target) {
   const targetLang = incomingTargetLang();
 
   const guarded = extractProtected(rawText);
+  const req = makeReqId();
+  const started = Date.now();
+  const chars = String(rawText || "").length;
+
+  Log.debug(
+    `req=${req} style=${target ? target.id : "-"} in-target=${targetLang} chars=${chars} protected=${guarded.tokens.length}`
+  );
 
   // Machine mode: no styles, no targets, no API cost.
   if (mtIsEnabled()) {
-    Log.info("translate", "mt", `chars=${rawText.length}`, `lang=${targetLang}`);
-    const out = await MT.translate(guarded.masked, "auto", targetLang);
-    return restoreProtected(out || "", guarded.tokens);
+    const engine = mtConfig().engine || "mymemory";
+    try {
+      const out = await MT.translate(guarded.masked, "auto", targetLang);
+      const ms = Date.now() - started;
+      Log.info(
+        `req=${req} mt engine=${engine} lang=${targetLang} chars=${chars} out=${(out || "").length} ${ms}ms`
+      );
+      return restoreProtected(out || "", guarded.tokens);
+    } catch (err) {
+      const ms = Date.now() - started;
+      Log.warn(
+        `req=${req} mt failed engine=${engine} lang=${targetLang} chars=${chars} ${ms}ms: ${err && err.message ? err.message : err}`
+      );
+      throw err;
+    }
   }
 
   const ref = settings.translate.modelRef || pickDefaultModels().translate;
   const resolved = ref ? resolveModelRef(ref) : null;
-  if (!resolved) throw new Error(t("chat.configure_first"));
+  if (!resolved) {
+    Log.warn(`req=${req} no model configured — cannot translate`);
+    throw new Error(t("chat.configure_first"));
+  }
 
   const prompt = fillTargetPrompt(
     (target && target.prompt) || "Translate between Chinese and English.",
     { targetLang: languageLabel(targetLang) }
   );
 
-  const result = await translateText({
-    provider: resolved.provider,
-    modelEntry: resolved.model,
-    text: guarded.masked,
-    systemPrompt: prompt,
-    targetLang,
-    category: RequestCategory.TRANSLATE,
-  });
+  Log.debug(
+    `req=${req} provider=${resolved.provider.name} model=${resolved.model.id} prompt=${prompt.length} chars`
+  );
 
-  Log.info("translate", "ai", resolved.model.id, `chars=${rawText.length}`, `lang=${targetLang}`, `out=${(result.text || "").length}`);
-  return restoreProtected(result.text || "", guarded.tokens);
+  try {
+    const result = await translateText({
+      provider: resolved.provider,
+      modelEntry: resolved.model,
+      text: guarded.masked,
+      systemPrompt: prompt,
+      targetLang,
+      category: RequestCategory.TRANSLATE,
+    });
+
+    const outLength = (result.text || "").length;
+    const tokens = `${result.usage.prompt}/${result.usage.completion}${result.estimated ? "≈" : ""}`;
+
+    Log.info(
+      `req=${req} ai ${resolved.provider.name}/${resolved.model.id} lang=${targetLang} chars=${chars} out=${outLength} tokens=${tokens} finish=${result.finishReason || "-"} ${result.ms}ms`
+    );
+
+    if (result.finishReason === "length") {
+      Log.warn(`req=${req} output hit the token limit (finish=length) — the translation is probably cut off`);
+    }
+
+    return restoreProtected(result.text || "", guarded.tokens);
+  } catch (err) {
+    const ms = Date.now() - started;
+    Log.warn(
+      `req=${req} ai failed ${resolved.provider.name}/${resolved.model.id} lang=${targetLang} status=${err && err.status ? err.status : "-"} ${ms}ms: ${err && err.message ? err.message : err}`
+    );
+    throw err;
+  }
 }
 
 /** The target used by the one-click hover chip. */

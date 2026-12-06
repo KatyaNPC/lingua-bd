@@ -5,7 +5,7 @@
  * reporting a bug can attach one file instead of retyping console output.
  * ------------------------------------------------------------------ */
 
-const LOG_LEVELS = ["all", "info", "warn", "error"];
+const LOG_LEVELS = ["all", "debug", "info", "warn", "error"];
 
 function formatLogTime(at) {
   try {
@@ -129,7 +129,8 @@ function LogPage() {
               { key: `${entry.at}-${index}`, className: "lq-log-line", "data-level": entry.level },
               h("span", { className: "lq-log-time" }, formatLogTime(entry.at)),
               h("span", { className: "lq-log-level" }, entry.level.toUpperCase()),
-              h("span", { className: "lq-log-text" }, entry.text)
+              h("span", { className: "lq-log-text" }, entry.text),
+              entry.count > 1 ? h("span", { className: "lq-log-count" }, `×${entry.count}`) : null
             )
           )
         : h("div", { className: "lq-log-empty" }, t("logs.empty"))

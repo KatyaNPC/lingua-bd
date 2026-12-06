@@ -484,28 +484,32 @@ function detectAndFreezeLocale() {
   const candidates = [];
 
   try {
-    const discordLocale = getPath(BdApi.Webpack.getStore?.("LocaleStore"), "locale") ||
+    const discordLocale =
+      getPath(BdApi.Webpack.getStore?.("LocaleStore"), "locale") ||
       getPath(BdApi.Webpack.getStore?.("UserStore"), "getLocale");
-    if (typeof discordLocale === "string") candidates.push(discordLocale);
+    if (typeof discordLocale === "string") candidates.push({ value: discordLocale, source: "discord" });
   } catch {
     /* ignore */
   }
 
   try {
-    if (navigator && navigator.language) candidates.push(navigator.language);
+    if (navigator && navigator.language) candidates.push({ value: navigator.language, source: "system" });
   } catch {
     /* ignore */
   }
 
   let picked = "en";
-  for (const raw of candidates) {
-    const normalized = normalizeUiLocale(raw);
+  let source = "fallback";
+  for (const candidate of candidates) {
+    const normalized = normalizeUiLocale(candidate.value);
     if (normalized) {
       picked = normalized;
+      source = candidate.source;
       break;
     }
   }
 
+  Log.info(`locale detected: ${picked} (from ${source})`);
   saveSettings({ uiLocale: picked, localeDetected: true });
   return picked;
 }

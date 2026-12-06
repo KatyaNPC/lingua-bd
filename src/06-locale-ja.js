@@ -11,7 +11,7 @@ registerLocale("ja", {
   "nav.targets": "翻訳スタイル",
   "nav.preferences": "設定",
   "nav.logs": "ログ",
-  "logs.intro": "実行ログ（最新 800 件）。長さと状態のみを記録し、本文や API キーは記録しません。",
+  "logs.intro": "実行ログ（最新 1200 件）。長さと状態のみを記録し、本文や API キーは記録しません。",
   "logs.level_all": "すべて",
   "logs.clear": "消去",
   "logs.copy": "コピー",
