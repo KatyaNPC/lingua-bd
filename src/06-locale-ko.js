@@ -101,7 +101,7 @@ registerLocale("ko", {
   "providers.test": "연결 테스트",
   "providers.testing": "테스트 중…",
   "providers.test_ok": "연결됨 — 모델 {count}개",
-  "providers.test_fail": "실패: {error}",
+  "providers.test_timeout": "연결 시간이 초과되었습니다({seconds}초 무응답). 네트워크나 프록시, 기본 URL을 확인하세요.",  "providers.test_fail": "실패: {error}",
   "providers.fetch_models": "모델 찾기",
   "providers.remove": "제공자 삭제",
   "providers.remove_confirm": "{name}을(를) 삭제할까요? 저장된 키도 사라집니다.",

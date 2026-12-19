@@ -724,7 +724,7 @@ registerLocale("en", {
   "providers.test": "Test connection",
   "providers.testing": "Testing…",
   "providers.test_ok": "Connected — {count} models visible",
-  "providers.test_fail": "Failed: {error}",
+  "providers.test_timeout": "Connection timed out after {seconds}s. Check your network or proxy, and whether the base URL is right.",  "providers.test_fail": "Failed: {error}",
   "providers.fetch_models": "Discover models",
   "providers.remove": "Remove provider",
   "providers.remove_confirm": "Remove {name}? Its saved key is deleted.",
@@ -1023,7 +1023,7 @@ registerLocale("de", {
   "providers.test": "Verbindung testen",
   "providers.testing": "Teste…",
   "providers.test_ok": "Verbunden — {count} Modelle",
-  "providers.test_fail": "Fehlgeschlagen: {error}",
+  "providers.test_timeout": "Zeitüberschreitung bei der Verbindung ({seconds} s). Prüfe Netzwerk, Proxy und Basis-URL.",  "providers.test_fail": "Fehlgeschlagen: {error}",
   "providers.fetch_models": "Modelle finden",
   "providers.remove": "Anbieter entfernen",
   "providers.remove_confirm": "{name} entfernen? Der gespeicherte Schlüssel wird ebenfalls gelöscht.",
@@ -1309,7 +1309,7 @@ registerLocale("es", {
   "providers.test": "Probar conexión",
   "providers.testing": "Probando…",
   "providers.test_ok": "Conectado: {count} modelos",
-  "providers.test_fail": "Error: {error}",
+  "providers.test_timeout": "Se agotó el tiempo de conexión ({seconds} s). Revisa la red, el proxy y la URL base.",  "providers.test_fail": "Error: {error}",
   "providers.fetch_models": "Descubrir modelos",
   "providers.remove": "Eliminar proveedor",
   "providers.remove_confirm": "¿Eliminar {name}? También se borra la clave guardada.",
@@ -1595,7 +1595,7 @@ registerLocale("fr", {
   "providers.test": "Tester la connexion",
   "providers.testing": "Test…",
   "providers.test_ok": "Connecté — {count} modèles",
-  "providers.test_fail": "Échec : {error}",
+  "providers.test_timeout": "Délai de connexion dépassé ({seconds} s). Vérifiez le réseau, le proxy et l'URL de base.",  "providers.test_fail": "Échec : {error}",
   "providers.fetch_models": "Découvrir les modèles",
   "providers.remove": "Supprimer le fournisseur",
   "providers.remove_confirm": "Supprimer {name} ? La clé enregistrée sera aussi effacée.",
@@ -1881,7 +1881,7 @@ registerLocale("ja", {
   "providers.test": "接続テスト",
   "providers.testing": "テスト中…",
   "providers.test_ok": "接続 OK — {count} 個のモデル",
-  "providers.test_fail": "失敗: {error}",
+  "providers.test_timeout": "接続がタイムアウトしました（{seconds} 秒応答なし）。ネットワーク・プロキシ・接続先 URL を確認してください。",  "providers.test_fail": "失敗: {error}",
   "providers.fetch_models": "モデルを検出",
   "providers.remove": "プロバイダーを削除",
   "providers.remove_confirm": "{name} を削除しますか。保存したキーも消えます。",
@@ -2167,7 +2167,7 @@ registerLocale("ko", {
   "providers.test": "연결 테스트",
   "providers.testing": "테스트 중…",
   "providers.test_ok": "연결됨 — 모델 {count}개",
-  "providers.test_fail": "실패: {error}",
+  "providers.test_timeout": "연결 시간이 초과되었습니다({seconds}초 무응답). 네트워크나 프록시, 기본 URL을 확인하세요.",  "providers.test_fail": "실패: {error}",
   "providers.fetch_models": "모델 찾기",
   "providers.remove": "제공자 삭제",
   "providers.remove_confirm": "{name}을(를) 삭제할까요? 저장된 키도 사라집니다.",
@@ -2453,7 +2453,7 @@ registerLocale("pt-BR", {
   "providers.test": "Testar conexão",
   "providers.testing": "Testando…",
   "providers.test_ok": "Conectado — {count} modelos",
-  "providers.test_fail": "Falhou: {error}",
+  "providers.test_timeout": "Tempo de conexão esgotado ({seconds}s). Verifique a rede, o proxy e a URL base.",  "providers.test_fail": "Falhou: {error}",
   "providers.fetch_models": "Descobrir modelos",
   "providers.remove": "Remover provedor",
   "providers.remove_confirm": "Remover {name}? A chave salva também será apagada.",
@@ -2739,7 +2739,7 @@ registerLocale("ru", {
   "providers.test": "Проверить соединение",
   "providers.testing": "Проверка…",
   "providers.test_ok": "Подключено — моделей: {count}",
-  "providers.test_fail": "Ошибка: {error}",
+  "providers.test_timeout": "Превышено время ожидания ({seconds} с). Проверьте сеть, прокси и базовый URL.",  "providers.test_fail": "Ошибка: {error}",
   "providers.fetch_models": "Найти модели",
   "providers.remove": "Удалить провайдера",
   "providers.remove_confirm": "Удалить {name}? Сохранённый ключ тоже удалится.",
@@ -3029,7 +3029,7 @@ registerLocale("zh-CN", {
   "providers.test": "测试连接",
   "providers.testing": "测试中…",
   "providers.test_ok": "连接正常 —— 可见 {count} 个模型",
-  "providers.test_fail": "失败：{error}",
+  "providers.test_timeout": "连接超时（{seconds} 秒无响应）。请检查网络或代理，并确认接口地址是否正确。",  "providers.test_fail": "失败：{error}",
   "providers.fetch_models": "发现模型",
   "providers.remove": "移除服务商",
   "providers.remove_confirm": "移除 {name}？已保存的 Key 会被删除。",
@@ -3334,7 +3334,7 @@ registerLocale("zh-TW", {
   "providers.test": "測試連線",
   "providers.testing": "測試中…",
   "providers.test_ok": "連線正常 —— 可見 {count} 個模型",
-  "providers.test_fail": "失敗：{error}",
+  "providers.test_timeout": "連線逾時（{seconds} 秒無回應）。請檢查網路或代理，並確認介面位址是否正確。",  "providers.test_fail": "失敗：{error}",
   "providers.fetch_models": "探索模型",
   "providers.remove": "移除服務商",
   "providers.remove_confirm": "移除 {name}？已儲存的 Key 會被刪除。",
@@ -4297,14 +4297,21 @@ function hasBdFetch() {
 async function transportFetch(provider, path, init, opts) {
   const options = opts || {};
   const url = buildUrl(provider, path);
+  const canStream = !!options.stream;
 
-  if (options.stream && TransportState.rendererFetchOk && hasRendererFetch()) {
+  // The renderer (Chromium) fetch honours the system proxy and does not have
+  // BetterDiscord's own short timeout. Prefer it for every request, not only
+  // streaming ones — "test connection" used to go straight to BdApi.Net.fetch
+  // and failed with "Request timed out" on proxied networks.
+  if (TransportState.rendererFetchOk && hasRendererFetch()) {
     try {
       const response = await fetch(url, init);
-      return { response, via: "renderer", canStream: true };
+      return { response, via: "renderer", canStream };
     } catch (err) {
-      // CORS or a hard network refusal: remember it and fall back.
-      TransportState.rendererFetchOk = false;
+      // CORS or a hard network refusal: fall back for this call. Only a
+      // streaming failure flips the session flag — a non-stream CORS miss
+      // must not disable streaming for the rest of the session.
+      if (options.stream) TransportState.rendererFetchOk = false;
       Log.warn("renderer fetch failed, falling back to BdApi.Net.fetch:", err && err.message);
     }
   }
@@ -4316,7 +4323,7 @@ async function transportFetch(provider, path, init, opts) {
 
   if (hasRendererFetch()) {
     const response = await fetch(url, init);
-    return { response, via: "renderer", canStream: !options.stream };
+    return { response, via: "renderer", canStream };
   }
 
   throw new Error("ERR_NO_TRANSPORT");
@@ -5120,22 +5127,54 @@ async function translateText(opts) {
  * Ask the provider what models exist. Returns ids only — the registry in
  * 10-models.js supplies the metadata the endpoint refuses to give us.
  */
+/** A connection test should fail fast and say why, not hang on BD's timeout. */
+const TEST_TIMEOUT_MS = 15000;
+
 async function listProviderModels(provider) {
   if (apiDisabled()) throw new Error(t("api.disabled_error"));
   const headers = { Accept: "application/json", ...authHeadersFor(provider) };
-  const { response } = await transportFetch(provider, "/models", { method: "GET", headers }, { stream: false });
-  if (!response.ok) {
-    const body = await readBodyJson(response);
-    throw new Error(describeHttpError(response.status, body));
-  }
-  const json = await readBodyJson(response);
-  const rows = (json && (json.data || json.models)) || [];
-  const ids = rows
-    .map((r) => (typeof r === "string" ? r : r && (r.id || r.name || r.model)))
-    .filter(Boolean)
-    .map((s) => String(s).replace(/^models\//, ""));
+  const url = buildUrl(provider, "/models");
 
-  return Array.from(new Set(ids)).sort();
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    try {
+      controller.abort();
+    } catch {
+      /* ignore */
+    }
+  }, TEST_TIMEOUT_MS);
+
+  try {
+    const { response } = await transportFetch(
+      provider,
+      "/models",
+      { method: "GET", headers, signal: controller.signal },
+      { stream: false }
+    );
+
+    if (!response.ok) {
+      const body = await readBodyJson(response);
+      throw new Error(describeHttpError(response.status, body));
+    }
+
+    const json = await readBodyJson(response);
+    const rows = (json && (json.data || json.models)) || [];
+    const ids = rows
+      .map((r) => (typeof r === "string" ? r : r && (r.id || r.name || r.model)))
+      .filter(Boolean)
+      .map((s) => String(s).replace(/^models\//, ""));
+
+    return Array.from(new Set(ids)).sort();
+  } catch (err) {
+    const message = err && err.message ? err.message : String(err);
+    const timedOut = (err && err.name === "AbortError") || /timed?\s*out/i.test(message);
+    if (timedOut) {
+      throw new Error(`${t("providers.test_timeout", { seconds: Math.round(TEST_TIMEOUT_MS / 1000) })} · GET ${url}`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function testProvider(provider) {

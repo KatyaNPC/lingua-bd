@@ -55,14 +55,21 @@ function hasBdFetch() {
 async function transportFetch(provider, path, init, opts) {
   const options = opts || {};
   const url = buildUrl(provider, path);
+  const canStream = !!options.stream;
 
-  if (options.stream && TransportState.rendererFetchOk && hasRendererFetch()) {
+  // The renderer (Chromium) fetch honours the system proxy and does not have
+  // BetterDiscord's own short timeout. Prefer it for every request, not only
+  // streaming ones — "test connection" used to go straight to BdApi.Net.fetch
+  // and failed with "Request timed out" on proxied networks.
+  if (TransportState.rendererFetchOk && hasRendererFetch()) {
     try {
       const response = await fetch(url, init);
-      return { response, via: "renderer", canStream: true };
+      return { response, via: "renderer", canStream };
     } catch (err) {
-      // CORS or a hard network refusal: remember it and fall back.
-      TransportState.rendererFetchOk = false;
+      // CORS or a hard network refusal: fall back for this call. Only a
+      // streaming failure flips the session flag — a non-stream CORS miss
+      // must not disable streaming for the rest of the session.
+      if (options.stream) TransportState.rendererFetchOk = false;
       Log.warn("renderer fetch failed, falling back to BdApi.Net.fetch:", err && err.message);
     }
   }
@@ -74,7 +81,7 @@ async function transportFetch(provider, path, init, opts) {
 
   if (hasRendererFetch()) {
     const response = await fetch(url, init);
-    return { response, via: "renderer", canStream: !options.stream };
+    return { response, via: "renderer", canStream };
   }
 
   throw new Error("ERR_NO_TRANSPORT");

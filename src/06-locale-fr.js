@@ -101,7 +101,7 @@ registerLocale("fr", {
   "providers.test": "Tester la connexion",
   "providers.testing": "Test…",
   "providers.test_ok": "Connecté — {count} modèles",
-  "providers.test_fail": "Échec : {error}",
+  "providers.test_timeout": "Délai de connexion dépassé ({seconds} s). Vérifiez le réseau, le proxy et l'URL de base.",  "providers.test_fail": "Échec : {error}",
   "providers.fetch_models": "Découvrir les modèles",
   "providers.remove": "Supprimer le fournisseur",
   "providers.remove_confirm": "Supprimer {name} ? La clé enregistrée sera aussi effacée.",

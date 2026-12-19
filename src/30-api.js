@@ -383,22 +383,54 @@ async function translateText(opts) {
  * Ask the provider what models exist. Returns ids only — the registry in
  * 10-models.js supplies the metadata the endpoint refuses to give us.
  */
+/** A connection test should fail fast and say why, not hang on BD's timeout. */
+const TEST_TIMEOUT_MS = 15000;
+
 async function listProviderModels(provider) {
   if (apiDisabled()) throw new Error(t("api.disabled_error"));
   const headers = { Accept: "application/json", ...authHeadersFor(provider) };
-  const { response } = await transportFetch(provider, "/models", { method: "GET", headers }, { stream: false });
-  if (!response.ok) {
-    const body = await readBodyJson(response);
-    throw new Error(describeHttpError(response.status, body));
-  }
-  const json = await readBodyJson(response);
-  const rows = (json && (json.data || json.models)) || [];
-  const ids = rows
-    .map((r) => (typeof r === "string" ? r : r && (r.id || r.name || r.model)))
-    .filter(Boolean)
-    .map((s) => String(s).replace(/^models\//, ""));
+  const url = buildUrl(provider, "/models");
 
-  return Array.from(new Set(ids)).sort();
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    try {
+      controller.abort();
+    } catch {
+      /* ignore */
+    }
+  }, TEST_TIMEOUT_MS);
+
+  try {
+    const { response } = await transportFetch(
+      provider,
+      "/models",
+      { method: "GET", headers, signal: controller.signal },
+      { stream: false }
+    );
+
+    if (!response.ok) {
+      const body = await readBodyJson(response);
+      throw new Error(describeHttpError(response.status, body));
+    }
+
+    const json = await readBodyJson(response);
+    const rows = (json && (json.data || json.models)) || [];
+    const ids = rows
+      .map((r) => (typeof r === "string" ? r : r && (r.id || r.name || r.model)))
+      .filter(Boolean)
+      .map((s) => String(s).replace(/^models\//, ""));
+
+    return Array.from(new Set(ids)).sort();
+  } catch (err) {
+    const message = err && err.message ? err.message : String(err);
+    const timedOut = (err && err.name === "AbortError") || /timed?\s*out/i.test(message);
+    if (timedOut) {
+      throw new Error(`${t("providers.test_timeout", { seconds: Math.round(TEST_TIMEOUT_MS / 1000) })} · GET ${url}`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function testProvider(provider) {

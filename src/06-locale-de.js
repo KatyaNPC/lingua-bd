@@ -101,7 +101,7 @@ registerLocale("de", {
   "providers.test": "Verbindung testen",
   "providers.testing": "Teste…",
   "providers.test_ok": "Verbunden — {count} Modelle",
-  "providers.test_fail": "Fehlgeschlagen: {error}",
+  "providers.test_timeout": "Zeitüberschreitung bei der Verbindung ({seconds} s). Prüfe Netzwerk, Proxy und Basis-URL.",  "providers.test_fail": "Fehlgeschlagen: {error}",
   "providers.fetch_models": "Modelle finden",
   "providers.remove": "Anbieter entfernen",
   "providers.remove_confirm": "{name} entfernen? Der gespeicherte Schlüssel wird ebenfalls gelöscht.",

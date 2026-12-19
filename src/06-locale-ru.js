@@ -101,7 +101,7 @@ registerLocale("ru", {
   "providers.test": "Проверить соединение",
   "providers.testing": "Проверка…",
   "providers.test_ok": "Подключено — моделей: {count}",
-  "providers.test_fail": "Ошибка: {error}",
+  "providers.test_timeout": "Превышено время ожидания ({seconds} с). Проверьте сеть, прокси и базовый URL.",  "providers.test_fail": "Ошибка: {error}",
   "providers.fetch_models": "Найти модели",
   "providers.remove": "Удалить провайдера",
   "providers.remove_confirm": "Удалить {name}? Сохранённый ключ тоже удалится.",

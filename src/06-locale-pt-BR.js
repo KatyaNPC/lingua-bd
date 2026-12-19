@@ -101,7 +101,7 @@ registerLocale("pt-BR", {
   "providers.test": "Testar conexão",
   "providers.testing": "Testando…",
   "providers.test_ok": "Conectado — {count} modelos",
-  "providers.test_fail": "Falhou: {error}",
+  "providers.test_timeout": "Tempo de conexão esgotado ({seconds}s). Verifique a rede, o proxy e a URL base.",  "providers.test_fail": "Falhou: {error}",
   "providers.fetch_models": "Descobrir modelos",
   "providers.remove": "Remover provedor",
   "providers.remove_confirm": "Remover {name}? A chave salva também será apagada.",

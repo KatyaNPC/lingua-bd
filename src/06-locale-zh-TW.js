@@ -105,7 +105,7 @@ registerLocale("zh-TW", {
   "providers.test": "測試連線",
   "providers.testing": "測試中…",
   "providers.test_ok": "連線正常 —— 可見 {count} 個模型",
-  "providers.test_fail": "失敗：{error}",
+  "providers.test_timeout": "連線逾時（{seconds} 秒無回應）。請檢查網路或代理，並確認介面位址是否正確。",  "providers.test_fail": "失敗：{error}",
   "providers.fetch_models": "探索模型",
   "providers.remove": "移除服務商",
   "providers.remove_confirm": "移除 {name}？已儲存的 Key 會被刪除。",

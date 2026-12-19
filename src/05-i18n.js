@@ -155,7 +155,7 @@ registerLocale("en", {
   "providers.test": "Test connection",
   "providers.testing": "Testing…",
   "providers.test_ok": "Connected — {count} models visible",
-  "providers.test_fail": "Failed: {error}",
+  "providers.test_timeout": "Connection timed out after {seconds}s. Check your network or proxy, and whether the base URL is right.",  "providers.test_fail": "Failed: {error}",
   "providers.fetch_models": "Discover models",
   "providers.remove": "Remove provider",
   "providers.remove_confirm": "Remove {name}? Its saved key is deleted.",

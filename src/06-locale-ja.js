@@ -101,7 +101,7 @@ registerLocale("ja", {
   "providers.test": "接続テスト",
   "providers.testing": "テスト中…",
   "providers.test_ok": "接続 OK — {count} 個のモデル",
-  "providers.test_fail": "失敗: {error}",
+  "providers.test_timeout": "接続がタイムアウトしました（{seconds} 秒応答なし）。ネットワーク・プロキシ・接続先 URL を確認してください。",  "providers.test_fail": "失敗: {error}",
   "providers.fetch_models": "モデルを検出",
   "providers.remove": "プロバイダーを削除",
   "providers.remove_confirm": "{name} を削除しますか。保存したキーも消えます。",
