@@ -263,7 +263,11 @@ function LanguageSelect(props) {
 }
 
 function ModelSelect(props) {
-  const choices = listAllModelChoices();
+  const all = listAllModelChoices();
+  // Embedding / speech / image endpoints can't translate — keep them out of
+  // a 75-entry picker so people can find a chat model.
+  const chatOnly = all.filter((c) => !isNonChatModelId(c.model.id));
+  const choices = chatOnly.length ? chatOnly : all;
   if (!choices.length) {
     return h("div", { className: "lq-field-hint" }, t("chat.configure_first"));
   }

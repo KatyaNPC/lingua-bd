@@ -186,8 +186,11 @@ function firstNumber(...values) {
 /** Human-readable text out of an error response body. */
 /** Pull a human message out of any vendor error shape (incl. Google's array). */
 function extractErrorMessage(body, depth) {
-  if (!body || (depth || 0) > 4) return "";
-  if (typeof body === "string") return body.slice(0, 300);
+  if (!body || (depth || 0) > 5) return "";
+  if (typeof body === "string") {
+    const text = body.replace(/\s+/g, " ").trim();
+    return text.length > 300 ? text.slice(0, 300) + "…" : text;
+  }
   if (Array.isArray(body)) {
     for (const item of body) {
       const found = extractErrorMessage(item, (depth || 0) + 1);
@@ -196,13 +199,17 @@ function extractErrorMessage(body, depth) {
     return "";
   }
   if (typeof body === "object") {
-    if (typeof body.message === "string" && body.message) return body.message;
-    if (typeof body.detail === "string" && body.detail) return body.detail;
-    if (body.error) {
-      const nested = extractErrorMessage(body.error, (depth || 0) + 1);
-      if (nested) return nested;
+    for (const key of ["message", "msg", "detail", "reason", "description", "error_description", "error"]) {
+      const value = body[key];
+      if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
     }
-    if (body.error_description) return String(body.error_description).slice(0, 300);
+    for (const key of ["error", "details", "detail", "message"]) {
+      const value = body[key];
+      if (value && typeof value === "object") {
+        const nested = extractErrorMessage(value, (depth || 0) + 1);
+        if (nested) return nested;
+      }
+    }
   }
   return "";
 }

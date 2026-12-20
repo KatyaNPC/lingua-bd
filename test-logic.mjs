@@ -646,6 +646,17 @@ test("provider errors in every shape keep their message", () => {
   // plain text
   const plain = D.describeHttpError(502, "bad gateway");
   if (!plain.includes("bad gateway")) throw new Error("plain body lost: " + plain);
+
+  // FastAPI-style detail array
+  const fastapi = D.describeHttpError(429, { detail: [{ loc: ["body"], msg: "Rate limit exceeded" }] });
+  if (!fastapi.includes("Rate limit exceeded")) throw new Error("FastAPI detail lost: " + fastapi);
+  if (fastapi.includes("[object Object]")) throw new Error("object formatting leaked: " + fastapi);
+
+  // Google quota error with a details array
+  const quota = D.describeHttpError(429, {
+    error: { code: 429, message: "Resource has been exhausted", status: "RESOURCE_EXHAUSTED" },
+  });
+  if (!quota.includes("Resource has been exhausted")) throw new Error("quota message lost: " + quota);
 });
 
 test("models the provider no longer lists sink and are flagged", () => {

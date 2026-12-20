@@ -4459,8 +4459,11 @@ function firstNumber(...values) {
 /** Human-readable text out of an error response body. */
 /** Pull a human message out of any vendor error shape (incl. Google's array). */
 function extractErrorMessage(body, depth) {
-  if (!body || (depth || 0) > 4) return "";
-  if (typeof body === "string") return body.slice(0, 300);
+  if (!body || (depth || 0) > 5) return "";
+  if (typeof body === "string") {
+    const text = body.replace(/\s+/g, " ").trim();
+    return text.length > 300 ? text.slice(0, 300) + "…" : text;
+  }
   if (Array.isArray(body)) {
     for (const item of body) {
       const found = extractErrorMessage(item, (depth || 0) + 1);
@@ -4469,13 +4472,17 @@ function extractErrorMessage(body, depth) {
     return "";
   }
   if (typeof body === "object") {
-    if (typeof body.message === "string" && body.message) return body.message;
-    if (typeof body.detail === "string" && body.detail) return body.detail;
-    if (body.error) {
-      const nested = extractErrorMessage(body.error, (depth || 0) + 1);
-      if (nested) return nested;
+    for (const key of ["message", "msg", "detail", "reason", "description", "error_description", "error"]) {
+      const value = body[key];
+      if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
     }
-    if (body.error_description) return String(body.error_description).slice(0, 300);
+    for (const key of ["error", "details", "detail", "message"]) {
+      const value = body[key];
+      if (value && typeof value === "object") {
+        const nested = extractErrorMessage(value, (depth || 0) + 1);
+        if (nested) return nested;
+      }
+    }
   }
   return "";
 }
@@ -7022,7 +7029,11 @@ function LanguageSelect(props) {
 }
 
 function ModelSelect(props) {
-  const choices = listAllModelChoices();
+  const all = listAllModelChoices();
+  // Embedding / speech / image endpoints can't translate — keep them out of
+  // a 75-entry picker so people can find a chat model.
+  const chatOnly = all.filter((c) => !isNonChatModelId(c.model.id));
+  const choices = chatOnly.length ? chatOnly : all;
   if (!choices.length) {
     return h("div", { className: "lq-field-hint" }, t("chat.configure_first"));
   }
@@ -9498,9 +9509,23 @@ function writeEditorText(text) {
 
 /** Translate the user's own text. No targets, no styles. */
 async function translateOwnText(text, sourceLang, targetLang) {
+  const req = makeReqId();
+  const started = Date.now();
+  const chars = String(text || "").length;
+
   if (mtIsEnabled()) {
-    const out = await MT.translate(text, sourceLang, targetLang);
-    return { text: out, engine: "mt" };
+    try {
+      const out = await MT.translate(text, sourceLang, targetLang);
+      Log.info(
+        `req=${req} translate-bar mt lang=${targetLang} chars=${chars} out=${(out || "").length} ${Date.now() - started}ms`
+      );
+      return { text: out, engine: "mt" };
+    } catch (err) {
+      Log.warn(
+        `req=${req} translate-bar mt failed lang=${targetLang} chars=${chars} ${Date.now() - started}ms: ${err && err.message ? err.message : err}`
+      );
+      throw err;
+    }
   }
 
   if (apiDisabled()) throw new Error(t("api.disabled_error"));
@@ -9510,18 +9535,32 @@ async function translateOwnText(text, sourceLang, targetLang) {
   const resolved = ref ? resolveModelRef(ref) : null;
   if (!resolved) throw new Error(t("chat.configure_first"));
 
-  const result = await translateText({
-    provider: resolved.provider,
-    modelEntry: resolved.model,
-    text,
-    systemPrompt:
-      `Translate the user's text into ${languageLabel(targetLang)}. ` +
-      "Output only the translation, no explanation, no quotes.",
-    targetLang,
-    category: RequestCategory.TRANSLATE,
-  });
+  try {
+    const result = await translateText({
+      provider: resolved.provider,
+      modelEntry: resolved.model,
+      text,
+      systemPrompt:
+        `Translate the user's text into ${languageLabel(targetLang)}. ` +
+        "Output only the translation, no explanation, no quotes.",
+      targetLang,
+      category: RequestCategory.TRANSLATE,
+    });
 
-  return { text: result.text, engine: "ai" };
+    const tokens = `${result.usage.prompt}/${result.usage.completion}${result.estimated ? "≈" : ""}`;
+    Log.info(
+      `req=${req} translate-bar ai ${resolved.provider.name}/${resolved.model.id} lang=${targetLang} chars=${chars} out=${(result.text || "").length} tokens=${tokens} finish=${result.finishReason || "-"} ${result.ms}ms`
+    );
+    if (result.finishReason === "length") {
+      Log.warn(`req=${req} translate-bar output hit the token limit — the translation is probably cut off`);
+    }
+    return { text: result.text, engine: "ai" };
+  } catch (err) {
+    Log.warn(
+      `req=${req} translate-bar ai failed ${resolved.provider.name}/${resolved.model.id} lang=${targetLang} chars=${chars} status=${err && err.status ? err.status : "-"} ${Date.now() - started}ms: ${err && err.message ? err.message : err}`
+    );
+    throw err;
+  }
 }
 
 const TranslateBar = {
@@ -9707,7 +9746,9 @@ const TranslateBar = {
     modelSelect.title = t("prefs.default_model");
     modelSelect.dataset.role = "model";
     modelSelect.appendChild(new Option("—", ""));
-    for (const choice of listAllModelChoices()) {
+    const allChoices = listAllModelChoices();
+    const chatChoices = allChoices.filter((c) => !isNonChatModelId(c.model.id));
+    for (const choice of chatChoices.length ? chatChoices : allChoices) {
       const opt = new Option(
         `${choice.provider.name} · ${choice.model.id}${choice.model.unlisted ? " · " + t("providers.unlisted_model") : ""}`,
         choice.ref
