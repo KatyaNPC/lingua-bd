@@ -118,7 +118,7 @@ registerLocale("ko", {
   "providers.reasoning.model": "별도 모델",
   "providers.reasoning.none": "지원 안 함",
   "providers.reasoning.unknown": "알 수 없음",
-  "providers.unregistered": "미등록 모델",
+  "providers.unlisted_model": "제공자 목록에 없음",  "providers.unregistered": "미등록 모델",
   "providers.unregistered_hint": "제공자가 이 ID를 돌려줬지만 Lingua에 정보가 없습니다. 아래 값을 채우면 컨텍스트 표시와 사고 설정이 동작합니다.",
   "providers.metadata_note": "모델마다 능력 정보만 저장합니다(컨텍스트 길이, 최대 출력, 사고 지원). 가격은 저장하지 않습니다.",
   "providers.models": "모델",

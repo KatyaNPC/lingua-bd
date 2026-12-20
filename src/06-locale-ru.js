@@ -118,7 +118,7 @@ registerLocale("ru", {
   "providers.reasoning.model": "Отдельная модель",
   "providers.reasoning.none": "Не поддерживается",
   "providers.reasoning.unknown": "Неизвестно",
-  "providers.unregistered": "Незарегистрированная модель",
+  "providers.unlisted_model": "нет в списке провайдера",  "providers.unregistered": "Незарегистрированная модель",
   "providers.unregistered_hint": "Провайдер вернул этот id, но у Lingua нет его данных. Заполните значения, чтобы работали индикатор контекста и настройки рассуждения.",
   "providers.metadata_note": "Для модели хранятся только параметры возможностей: окно контекста, максимум вывода и поддержка рассуждения. Цены не хранятся.",
   "providers.models": "Модели",

@@ -118,7 +118,7 @@ registerLocale("de", {
   "providers.reasoning.model": "Eigenes Modell",
   "providers.reasoning.none": "Nicht unterstützt",
   "providers.reasoning.unknown": "Unbekannt",
-  "providers.unregistered": "Nicht registriertes Modell",
+  "providers.unlisted_model": "nicht beim Anbieter gelistet",  "providers.unregistered": "Nicht registriertes Modell",
   "providers.unregistered_hint": "Der Anbieter liefert diese ID, Lingua hat aber keine Daten dazu. Fülle die Werte aus, damit Kontextanzeige und Denksteuerung funktionieren.",
   "providers.metadata_note": "Pro Modell werden nur Fähigkeiten gespeichert: Kontextfenster, maximale Ausgabe und Denk-Unterstützung. Preise werden nicht gespeichert.",
   "providers.models": "Modelle",

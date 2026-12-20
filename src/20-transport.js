@@ -184,15 +184,37 @@ function firstNumber(...values) {
 }
 
 /** Human-readable text out of an error response body. */
+/** Pull a human message out of any vendor error shape (incl. Google's array). */
+function extractErrorMessage(body, depth) {
+  if (!body || (depth || 0) > 4) return "";
+  if (typeof body === "string") return body.slice(0, 300);
+  if (Array.isArray(body)) {
+    for (const item of body) {
+      const found = extractErrorMessage(item, (depth || 0) + 1);
+      if (found) return found;
+    }
+    return "";
+  }
+  if (typeof body === "object") {
+    if (typeof body.message === "string" && body.message) return body.message;
+    if (typeof body.detail === "string" && body.detail) return body.detail;
+    if (body.error) {
+      const nested = extractErrorMessage(body.error, (depth || 0) + 1);
+      if (nested) return nested;
+    }
+    if (body.error_description) return String(body.error_description).slice(0, 300);
+  }
+  return "";
+}
+
 function describeHttpError(status, body) {
   if (!body) return `HTTP ${status}`;
-  const err = body.error || body;
-  const message =
-    (typeof err === "string" && err) ||
-    err.message ||
-    (err.error && err.error.message) ||
-    (Array.isArray(err) ? err.map((e) => e.message || e).join("; ") : "") ||
-    (typeof body === "string" ? body.slice(0, 300) : "");
-  const code = err.code || err.type || "";
-  return `${status}${code ? " " + code : ""}${message ? ": " + message : ""}`;
+
+  let err = body;
+  if (Array.isArray(body)) err = (body[0] && (body[0].error || body[0])) || {};
+  else if (body.error && typeof body.error === "object") err = body.error;
+
+  const message = extractErrorMessage(body) || (typeof body === "string" ? body.slice(0, 300) : "");
+  const code = (err && (err.code || err.type || err.status)) || "";
+  return `${status}${code && String(code) !== String(status) ? " " + code : ""}${message ? ": " + message : ""}`;
 }

@@ -172,7 +172,7 @@ registerLocale("en", {
   "providers.reasoning.model": "Separate model",
   "providers.reasoning.none": "None",
   "providers.reasoning.unknown": "Unknown",
-  "providers.unregistered": "Unregistered model",
+  "providers.unlisted_model": "not listed by the provider",  "providers.unregistered": "Unregistered model",
   "providers.unregistered_hint": "The vendor returned this id but Lingua has no metadata for it. Fill in the values below so the context gauge and reasoning controls work.",
   "providers.metadata_note": "Only capability metadata is stored per model: context window, maximum output and reasoning support. No prices are kept.",
   "providers.models": "Models",

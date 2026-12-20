@@ -122,7 +122,7 @@ registerLocale("zh-TW", {
   "providers.reasoning.model": "獨立模型",
   "providers.reasoning.none": "不支援",
   "providers.reasoning.unknown": "未知",
-  "providers.unregistered": "未登記模型",
+  "providers.unlisted_model": "服務商未列出",  "providers.unregistered": "未登記模型",
   "providers.unregistered_hint": "廠商回傳了這個模型名稱，但 Lingua 沒有它的資料。請填寫下方參數，上下文進度條和思考控制項才能正常運作。",
   "providers.metadata_note": "每個模型只儲存能力參數：上下文長度、最大輸出、是否支援思考。不儲存任何價格。",
   "providers.models": "模型",

@@ -300,5 +300,9 @@ LinguaPlugin.__debug = {
   LOCALE_DICTS,
   SUPPORTED_UI_LOCALES,
   MODEL_REGISTRY,
+  describeHttpError,
+  listModelsForProvider,
+  isNonChatModelId,
+  pickDefaultModels,
   Store,
 };

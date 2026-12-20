@@ -2,7 +2,7 @@
  * @name Lingua
  * @author Lingua contributors
  * @description Lingua — an AI translation workbench for Discord, built as a BetterDiscord plugin.
- * @version 0.1.5
+ * @version 0.1.5.1
  * @source https://github.com/KatyaNPC/lingua-bd
  * @license MIT
  * @icon data:image/png;base64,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
@@ -19,7 +19,7 @@ module.exports = (() => {
 
 const PLUGIN_ID = "Lingua";
 /* Replaced with package.json's version at build time — never edit by hand. */
-const PLUGIN_VERSION = "0.1.5";
+const PLUGIN_VERSION = "0.1.5.1";
 
 /* Inlined PNG data URI, written by the build from promo/logo. */
 const PLUGIN_ICON = "data:image/png;base64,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";
@@ -741,7 +741,7 @@ registerLocale("en", {
   "providers.reasoning.model": "Separate model",
   "providers.reasoning.none": "None",
   "providers.reasoning.unknown": "Unknown",
-  "providers.unregistered": "Unregistered model",
+  "providers.unlisted_model": "not listed by the provider",  "providers.unregistered": "Unregistered model",
   "providers.unregistered_hint": "The vendor returned this id but Lingua has no metadata for it. Fill in the values below so the context gauge and reasoning controls work.",
   "providers.metadata_note": "Only capability metadata is stored per model: context window, maximum output and reasoning support. No prices are kept.",
   "providers.models": "Models",
@@ -1040,7 +1040,7 @@ registerLocale("de", {
   "providers.reasoning.model": "Eigenes Modell",
   "providers.reasoning.none": "Nicht unterstützt",
   "providers.reasoning.unknown": "Unbekannt",
-  "providers.unregistered": "Nicht registriertes Modell",
+  "providers.unlisted_model": "nicht beim Anbieter gelistet",  "providers.unregistered": "Nicht registriertes Modell",
   "providers.unregistered_hint": "Der Anbieter liefert diese ID, Lingua hat aber keine Daten dazu. Fülle die Werte aus, damit Kontextanzeige und Denksteuerung funktionieren.",
   "providers.metadata_note": "Pro Modell werden nur Fähigkeiten gespeichert: Kontextfenster, maximale Ausgabe und Denk-Unterstützung. Preise werden nicht gespeichert.",
   "providers.models": "Modelle",
@@ -1326,7 +1326,7 @@ registerLocale("es", {
   "providers.reasoning.model": "Modelo aparte",
   "providers.reasoning.none": "No disponible",
   "providers.reasoning.unknown": "Desconocido",
-  "providers.unregistered": "Modelo sin registrar",
+  "providers.unlisted_model": "no aparece en el proveedor",  "providers.unregistered": "Modelo sin registrar",
   "providers.unregistered_hint": "El proveedor devolvió este id pero Lingua no tiene sus datos. Rellena los valores para que el indicador de contexto y los controles de razonamiento funcionen.",
   "providers.metadata_note": "Solo se guardan datos de capacidad por modelo: ventana de contexto, salida máxima y soporte de razonamiento. No se guardan precios.",
   "providers.models": "Modelos",
@@ -1612,7 +1612,7 @@ registerLocale("fr", {
   "providers.reasoning.model": "Modèle distinct",
   "providers.reasoning.none": "Non pris en charge",
   "providers.reasoning.unknown": "Inconnu",
-  "providers.unregistered": "Modèle non enregistré",
+  "providers.unlisted_model": "absent de la liste du fournisseur",  "providers.unregistered": "Modèle non enregistré",
   "providers.unregistered_hint": "Le fournisseur a renvoyé cet identifiant mais Lingua n'a pas ses données. Remplissez les valeurs pour que la jauge de contexte et les réglages de raisonnement fonctionnent.",
   "providers.metadata_note": "Seules les capacités sont stockées par modèle : fenêtre de contexte, sortie maximale et prise en charge du raisonnement. Aucun prix n'est conservé.",
   "providers.models": "Modèles",
@@ -1898,7 +1898,7 @@ registerLocale("ja", {
   "providers.reasoning.model": "別モデル",
   "providers.reasoning.none": "非対応",
   "providers.reasoning.unknown": "不明",
-  "providers.unregistered": "未登録のモデル",
+  "providers.unlisted_model": "提供元の一覧にない",  "providers.unregistered": "未登録のモデル",
   "providers.unregistered_hint": "ベンダーはこの ID を返しましたが、Lingua に情報がありません。下の値を埋めると、コンテキスト表示と思考設定が動きます。",
   "providers.metadata_note": "モデルごとに保存するのは能力情報だけです（コンテキスト長・最大出力・思考対応）。価格は保存しません。",
   "providers.models": "モデル",
@@ -2184,7 +2184,7 @@ registerLocale("ko", {
   "providers.reasoning.model": "별도 모델",
   "providers.reasoning.none": "지원 안 함",
   "providers.reasoning.unknown": "알 수 없음",
-  "providers.unregistered": "미등록 모델",
+  "providers.unlisted_model": "제공자 목록에 없음",  "providers.unregistered": "미등록 모델",
   "providers.unregistered_hint": "제공자가 이 ID를 돌려줬지만 Lingua에 정보가 없습니다. 아래 값을 채우면 컨텍스트 표시와 사고 설정이 동작합니다.",
   "providers.metadata_note": "모델마다 능력 정보만 저장합니다(컨텍스트 길이, 최대 출력, 사고 지원). 가격은 저장하지 않습니다.",
   "providers.models": "모델",
@@ -2470,7 +2470,7 @@ registerLocale("pt-BR", {
   "providers.reasoning.model": "Modelo separado",
   "providers.reasoning.none": "Não suportado",
   "providers.reasoning.unknown": "Desconhecido",
-  "providers.unregistered": "Modelo não registrado",
+  "providers.unlisted_model": "não listado pelo provedor",  "providers.unregistered": "Modelo não registrado",
   "providers.unregistered_hint": "O provedor devolveu este id, mas o Lingua não tem os dados. Preencha os valores para a barra de contexto e os controles de raciocínio funcionarem.",
   "providers.metadata_note": "Só são guardados dados de capacidade por modelo: janela de contexto, saída máxima e suporte a raciocínio. Nenhum preço é armazenado.",
   "providers.models": "Modelos",
@@ -2756,7 +2756,7 @@ registerLocale("ru", {
   "providers.reasoning.model": "Отдельная модель",
   "providers.reasoning.none": "Не поддерживается",
   "providers.reasoning.unknown": "Неизвестно",
-  "providers.unregistered": "Незарегистрированная модель",
+  "providers.unlisted_model": "нет в списке провайдера",  "providers.unregistered": "Незарегистрированная модель",
   "providers.unregistered_hint": "Провайдер вернул этот id, но у Lingua нет его данных. Заполните значения, чтобы работали индикатор контекста и настройки рассуждения.",
   "providers.metadata_note": "Для модели хранятся только параметры возможностей: окно контекста, максимум вывода и поддержка рассуждения. Цены не хранятся.",
   "providers.models": "Модели",
@@ -3046,7 +3046,7 @@ registerLocale("zh-CN", {
   "providers.reasoning.model": "独立模型",
   "providers.reasoning.none": "不支持",
   "providers.reasoning.unknown": "未知",
-  "providers.unregistered": "未登记模型",
+  "providers.unlisted_model": "服务商未列出",  "providers.unregistered": "未登记模型",
   "providers.unregistered_hint": "厂家返回了这个模型名，但 Lingua 没有它的资料。请填写下面的参数，上下文进度条和思考控件才能正常工作。",
   "providers.metadata_note": "每个模型只保存能力参数：上下文长度、最大输出、是否支持思考。不保存任何价格。",
   "providers.models": "模型",
@@ -3351,7 +3351,7 @@ registerLocale("zh-TW", {
   "providers.reasoning.model": "獨立模型",
   "providers.reasoning.none": "不支援",
   "providers.reasoning.unknown": "未知",
-  "providers.unregistered": "未登記模型",
+  "providers.unlisted_model": "服務商未列出",  "providers.unregistered": "未登記模型",
   "providers.unregistered_hint": "廠商回傳了這個模型名稱，但 Lingua 沒有它的資料。請填寫下方參數，上下文進度條和思考控制項才能正常運作。",
   "providers.metadata_note": "每個模型只儲存能力參數：上下文長度、最大輸出、是否支援思考。不儲存任何價格。",
   "providers.models": "模型",
@@ -3946,7 +3946,8 @@ function registerDiscoveredModels(provider, ids) {
   return added;
 }
 
-/** Every pickable model: built-ins for the provider kind + user registrations. */function listModelsForProvider(provider) {
+/** Every pickable model: built-ins for the provider kind + user registrations. */
+function listModelsForProvider(provider) {
   const seen = new Map();
   for (const m of builtinModelsForKind(provider.kind)) seen.set(normalizeModelId(m.id), m.id);
 
@@ -3959,7 +3960,23 @@ function registerDiscoveredModels(provider, ids) {
     }
   }
 
-  return Array.from(seen.values()).map((id) => resolveModel(provider, id));
+  let ids = Array.from(seen.values());
+
+  // Models the vendor's GET /models actually returned go first; built-ins it
+  // no longer lists sink to the bottom and carry `unlisted` for the UI.
+  const available = Array.isArray(provider.availableModels) ? provider.availableModels : [];
+  const listed = new Set(available.map((x) => normalizeModelId(String(x))));
+  if (listed.size) {
+    const confirmed = ids.filter((id) => listed.has(normalizeModelId(id)));
+    const rest = ids.filter((id) => !listed.has(normalizeModelId(id)));
+    ids = [...confirmed, ...rest];
+  }
+
+  return ids.map((id) => {
+    const model = resolveModel(provider, id);
+    if (listed.size) model.unlisted = !listed.has(normalizeModelId(id));
+    return model;
+  });
 }
 
 /** All (provider, model) pairs across every enabled provider — the picker source. */
@@ -3978,9 +3995,23 @@ function listAllModelChoices() {
  * fast tier, since Lingua no longer knows prices. Default assistant model:
  * the largest context available.
  */
+/** Embedding / speech / image / moderation endpoints are not chat models. */
+function isNonChatModelId(id) {
+  return /embed|embedding|bge-|rerank|whisper|tts|speech|transcribe|audio|moderation|dall-e|gpt-image|imagen|veo|sora|lyria|realtime|codex-mini|deep-research/i.test(
+    String(id || "")
+  );
+}
+
 function pickDefaultModels() {
-  const choices = listAllModelChoices();
-  if (!choices.length) return { translate: null, chat: null };
+  const all = listAllModelChoices();
+  if (!all.length) return { translate: null, chat: null };
+
+  // Prefer models the provider actually lists, and skip non-chat endpoints —
+  // a 404 for "text-embedding-3-small" on /chat/completions was easy to hit.
+  const chat = all.filter((c) => !isNonChatModelId(c.model.id));
+  const pool = chat.length ? chat : all;
+  const listed = pool.filter((c) => c.model.unlisted !== true);
+  const choices = listed.length ? listed : pool;
 
   const cheapScore = (c) => {
     const id = String(c.model.id || "").toLowerCase();
@@ -4426,17 +4457,39 @@ function firstNumber(...values) {
 }
 
 /** Human-readable text out of an error response body. */
+/** Pull a human message out of any vendor error shape (incl. Google's array). */
+function extractErrorMessage(body, depth) {
+  if (!body || (depth || 0) > 4) return "";
+  if (typeof body === "string") return body.slice(0, 300);
+  if (Array.isArray(body)) {
+    for (const item of body) {
+      const found = extractErrorMessage(item, (depth || 0) + 1);
+      if (found) return found;
+    }
+    return "";
+  }
+  if (typeof body === "object") {
+    if (typeof body.message === "string" && body.message) return body.message;
+    if (typeof body.detail === "string" && body.detail) return body.detail;
+    if (body.error) {
+      const nested = extractErrorMessage(body.error, (depth || 0) + 1);
+      if (nested) return nested;
+    }
+    if (body.error_description) return String(body.error_description).slice(0, 300);
+  }
+  return "";
+}
+
 function describeHttpError(status, body) {
   if (!body) return `HTTP ${status}`;
-  const err = body.error || body;
-  const message =
-    (typeof err === "string" && err) ||
-    err.message ||
-    (err.error && err.error.message) ||
-    (Array.isArray(err) ? err.map((e) => e.message || e).join("; ") : "") ||
-    (typeof body === "string" ? body.slice(0, 300) : "");
-  const code = err.code || err.type || "";
-  return `${status}${code ? " " + code : ""}${message ? ": " + message : ""}`;
+
+  let err = body;
+  if (Array.isArray(body)) err = (body[0] && (body[0].error || body[0])) || {};
+  else if (body.error && typeof body.error === "object") err = body.error;
+
+  const message = extractErrorMessage(body) || (typeof body === "string" ? body.slice(0, 300) : "");
+  const code = (err && (err.code || err.type || err.status)) || "";
+  return `${status}${code && String(code) !== String(status) ? " " + code : ""}${message ? ": " + message : ""}`;
 }
 
 /* ===================== src/25-ledger.js ===================== */
@@ -6983,7 +7036,7 @@ function ModelSelect(props) {
     for (const c of group.items) {
       options.push({
         value: c.ref,
-        label: `${group.name} · ${c.model.id}`,
+        label: `${group.name} · ${c.model.id}${c.model.unlisted ? " · " + t("providers.unlisted_model") : ""}`,
       });
     }
   }
@@ -7706,6 +7759,12 @@ function ProvidersPage() {
       const ms = Date.now() - started;
       if (result.ok) {
         Log.info(`provider test ok ${provider.name} models=${result.count} ${ms}ms`);
+        // Remember what the vendor actually lists, so the pickers can put
+        // confirmed models first and flag the ones that are gone.
+        patchProvider(provider.id, {
+          availableModels: (result.allIds || []).slice(0, 800),
+          checkedAt: Date.now(),
+        });
         // Registering discovered ids here is what makes the model picker
         // usable for relays whose ids exist in no built-in table.
         const added = registerDiscoveredModels(provider, result.allIds || []);
@@ -7727,6 +7786,7 @@ function ProvidersPage() {
     setDiscovering(provider.id);
     try {
       const ids = await listProviderModels(provider);
+      patchProvider(provider.id, { availableModels: ids.slice(0, 800), checkedAt: Date.now() });
       const added = registerDiscoveredModels(provider, ids);
       LqDialog.toast(`${ids.length} models · +${added}`, "success");
       UiBus.emit();
@@ -7817,12 +7877,17 @@ function ProvidersPage() {
                       options: PROVIDER_PRESETS.map((p) => ({ value: p.kind, label: p.name })),
                       onChange: (v) => {
                         const np = getProviderPreset(v);
-                        patchProvider(provider.id, {
+                        const prev = getProviderPreset(provider.kind);
+                        const patch = {
                           kind: v,
                           baseUrl: np.baseUrl || provider.baseUrl,
                           relay: !!np.relay,
                           billingUrl: np.billing || "",
-                        });
+                        };
+                        // Keep the default label in step with the type; a
+                        // name the user typed is left alone.
+                        if (!provider.name || provider.name === prev.name) patch.name = np.name;
+                        patchProvider(provider.id, patch);
                       },
                     }))
                 ),
@@ -7891,6 +7956,7 @@ function ProvidersPage() {
                     { style: { display: "flex", gap: 8, alignItems: "center", minWidth: 0, flexWrap: "wrap" } },
                     h("span", { style: { fontFamily: "var(--lq-mono)", fontSize: 12, color: "var(--lq-head)" } }, model.id),
                     model.unregistered ? h(Badge, { tone: "warn" }, t("providers.unregistered")) : null,
+                    model.unlisted ? h(Badge, { tone: "warn" }, t("providers.unlisted_model")) : null,
                     model.reasoning !== "none" && model.reasoning !== "unknown"
                       ? h(Badge, { tone: "brand" }, model.reasoning)
                       : null,
@@ -9642,7 +9708,10 @@ const TranslateBar = {
     modelSelect.dataset.role = "model";
     modelSelect.appendChild(new Option("—", ""));
     for (const choice of listAllModelChoices()) {
-      const opt = new Option(`${choice.provider.name} · ${choice.model.id}`, choice.ref);
+      const opt = new Option(
+        `${choice.provider.name} · ${choice.model.id}${choice.model.unlisted ? " · " + t("providers.unlisted_model") : ""}`,
+        choice.ref
+      );
       if (settings.translate.modelRef === choice.ref) opt.selected = true;
       modelSelect.appendChild(opt);
     }
@@ -11805,6 +11874,10 @@ LinguaPlugin.__debug = {
   LOCALE_DICTS,
   SUPPORTED_UI_LOCALES,
   MODEL_REGISTRY,
+  describeHttpError,
+  listModelsForProvider,
+  isNonChatModelId,
+  pickDefaultModels,
   Store,
 };
 

@@ -277,7 +277,7 @@ function ModelSelect(props) {
     for (const c of group.items) {
       options.push({
         value: c.ref,
-        label: `${group.name} · ${c.model.id}`,
+        label: `${group.name} · ${c.model.id}${c.model.unlisted ? " · " + t("providers.unlisted_model") : ""}`,
       });
     }
   }

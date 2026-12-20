@@ -302,7 +302,8 @@ function registerDiscoveredModels(provider, ids) {
   return added;
 }
 
-/** Every pickable model: built-ins for the provider kind + user registrations. */function listModelsForProvider(provider) {
+/** Every pickable model: built-ins for the provider kind + user registrations. */
+function listModelsForProvider(provider) {
   const seen = new Map();
   for (const m of builtinModelsForKind(provider.kind)) seen.set(normalizeModelId(m.id), m.id);
 
@@ -315,7 +316,23 @@ function registerDiscoveredModels(provider, ids) {
     }
   }
 
-  return Array.from(seen.values()).map((id) => resolveModel(provider, id));
+  let ids = Array.from(seen.values());
+
+  // Models the vendor's GET /models actually returned go first; built-ins it
+  // no longer lists sink to the bottom and carry `unlisted` for the UI.
+  const available = Array.isArray(provider.availableModels) ? provider.availableModels : [];
+  const listed = new Set(available.map((x) => normalizeModelId(String(x))));
+  if (listed.size) {
+    const confirmed = ids.filter((id) => listed.has(normalizeModelId(id)));
+    const rest = ids.filter((id) => !listed.has(normalizeModelId(id)));
+    ids = [...confirmed, ...rest];
+  }
+
+  return ids.map((id) => {
+    const model = resolveModel(provider, id);
+    if (listed.size) model.unlisted = !listed.has(normalizeModelId(id));
+    return model;
+  });
 }
 
 /** All (provider, model) pairs across every enabled provider — the picker source. */
@@ -334,9 +351,23 @@ function listAllModelChoices() {
  * fast tier, since Lingua no longer knows prices. Default assistant model:
  * the largest context available.
  */
+/** Embedding / speech / image / moderation endpoints are not chat models. */
+function isNonChatModelId(id) {
+  return /embed|embedding|bge-|rerank|whisper|tts|speech|transcribe|audio|moderation|dall-e|gpt-image|imagen|veo|sora|lyria|realtime|codex-mini|deep-research/i.test(
+    String(id || "")
+  );
+}
+
 function pickDefaultModels() {
-  const choices = listAllModelChoices();
-  if (!choices.length) return { translate: null, chat: null };
+  const all = listAllModelChoices();
+  if (!all.length) return { translate: null, chat: null };
+
+  // Prefer models the provider actually lists, and skip non-chat endpoints —
+  // a 404 for "text-embedding-3-small" on /chat/completions was easy to hit.
+  const chat = all.filter((c) => !isNonChatModelId(c.model.id));
+  const pool = chat.length ? chat : all;
+  const listed = pool.filter((c) => c.model.unlisted !== true);
+  const choices = listed.length ? listed : pool;
 
   const cheapScore = (c) => {
     const id = String(c.model.id || "").toLowerCase();

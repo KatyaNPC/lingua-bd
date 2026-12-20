@@ -54,6 +54,12 @@ function ProvidersPage() {
       const ms = Date.now() - started;
       if (result.ok) {
         Log.info(`provider test ok ${provider.name} models=${result.count} ${ms}ms`);
+        // Remember what the vendor actually lists, so the pickers can put
+        // confirmed models first and flag the ones that are gone.
+        patchProvider(provider.id, {
+          availableModels: (result.allIds || []).slice(0, 800),
+          checkedAt: Date.now(),
+        });
         // Registering discovered ids here is what makes the model picker
         // usable for relays whose ids exist in no built-in table.
         const added = registerDiscoveredModels(provider, result.allIds || []);
@@ -75,6 +81,7 @@ function ProvidersPage() {
     setDiscovering(provider.id);
     try {
       const ids = await listProviderModels(provider);
+      patchProvider(provider.id, { availableModels: ids.slice(0, 800), checkedAt: Date.now() });
       const added = registerDiscoveredModels(provider, ids);
       LqDialog.toast(`${ids.length} models · +${added}`, "success");
       UiBus.emit();
@@ -165,12 +172,17 @@ function ProvidersPage() {
                       options: PROVIDER_PRESETS.map((p) => ({ value: p.kind, label: p.name })),
                       onChange: (v) => {
                         const np = getProviderPreset(v);
-                        patchProvider(provider.id, {
+                        const prev = getProviderPreset(provider.kind);
+                        const patch = {
                           kind: v,
                           baseUrl: np.baseUrl || provider.baseUrl,
                           relay: !!np.relay,
                           billingUrl: np.billing || "",
-                        });
+                        };
+                        // Keep the default label in step with the type; a
+                        // name the user typed is left alone.
+                        if (!provider.name || provider.name === prev.name) patch.name = np.name;
+                        patchProvider(provider.id, patch);
                       },
                     }))
                 ),
@@ -239,6 +251,7 @@ function ProvidersPage() {
                     { style: { display: "flex", gap: 8, alignItems: "center", minWidth: 0, flexWrap: "wrap" } },
                     h("span", { style: { fontFamily: "var(--lq-mono)", fontSize: 12, color: "var(--lq-head)" } }, model.id),
                     model.unregistered ? h(Badge, { tone: "warn" }, t("providers.unregistered")) : null,
+                    model.unlisted ? h(Badge, { tone: "warn" }, t("providers.unlisted_model")) : null,
                     model.reasoning !== "none" && model.reasoning !== "unknown"
                       ? h(Badge, { tone: "brand" }, model.reasoning)
                       : null,

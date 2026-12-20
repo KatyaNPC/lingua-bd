@@ -632,6 +632,39 @@ test("repeated identical lines collapse instead of flooding the buffer", () => {
   D.Log.clear();
 });
 
+test("provider errors in every shape keep their message", () => {
+  // Google Generative Language wraps the error in an array
+  const google = [{ error: { code: 404, message: "models/gemini-2.5-pro is not found", status: "NOT_FOUND" } }];
+  const googleText = D.describeHttpError(404, google);
+  if (!googleText.includes("gemini-2.5-pro is not found")) throw new Error("Google message lost: " + googleText);
+  if (googleText.includes("[object Object]")) throw new Error("object formatting leaked: " + googleText);
+
+  // OpenAI style
+  const openai = D.describeHttpError(401, { error: { message: "Invalid API key", type: "invalid_request_error" } });
+  if (!openai.includes("Invalid API key")) throw new Error("OpenAI message lost: " + openai);
+
+  // plain text
+  const plain = D.describeHttpError(502, "bad gateway");
+  if (!plain.includes("bad gateway")) throw new Error("plain body lost: " + plain);
+});
+
+test("models the provider no longer lists sink and are flagged", () => {
+  const provider = { id: "p1", kind: "google", availableModels: ["gemini-2.5-flash"] };
+  const models = D.listModelsForProvider(provider);
+  eq(models[0].id, "gemini-2.5-flash");
+  eq(models[0].unlisted, false);
+  const pro = models.find((m) => m.id === "gemini-2.5-pro");
+  eq(pro.unlisted, true);
+});
+
+test("non-chat endpoints are not offered as the default model", () => {
+  eq(D.isNonChatModelId("text-embedding-3-small"), true);
+  eq(D.isNonChatModelId("whisper-1"), true);
+  eq(D.isNonChatModelId("gpt-4o-mini-transcribe"), true);
+  eq(D.isNonChatModelId("gemini-2.5-flash"), false);
+  eq(D.isNonChatModelId("deepseek-chat"), false);
+});
+
 console.log("\n== channel context ==");
 
 test("no messages produces no prompt block", () => {

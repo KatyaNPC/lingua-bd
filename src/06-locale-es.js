@@ -118,7 +118,7 @@ registerLocale("es", {
   "providers.reasoning.model": "Modelo aparte",
   "providers.reasoning.none": "No disponible",
   "providers.reasoning.unknown": "Desconocido",
-  "providers.unregistered": "Modelo sin registrar",
+  "providers.unlisted_model": "no aparece en el proveedor",  "providers.unregistered": "Modelo sin registrar",
   "providers.unregistered_hint": "El proveedor devolvió este id pero Lingua no tiene sus datos. Rellena los valores para que el indicador de contexto y los controles de razonamiento funcionen.",
   "providers.metadata_note": "Solo se guardan datos de capacidad por modelo: ventana de contexto, salida máxima y soporte de razonamiento. No se guardan precios.",
   "providers.models": "Modelos",

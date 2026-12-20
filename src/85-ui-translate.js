@@ -324,7 +324,10 @@ const TranslateBar = {
     modelSelect.dataset.role = "model";
     modelSelect.appendChild(new Option("—", ""));
     for (const choice of listAllModelChoices()) {
-      const opt = new Option(`${choice.provider.name} · ${choice.model.id}`, choice.ref);
+      const opt = new Option(
+        `${choice.provider.name} · ${choice.model.id}${choice.model.unlisted ? " · " + t("providers.unlisted_model") : ""}`,
+        choice.ref
+      );
       if (settings.translate.modelRef === choice.ref) opt.selected = true;
       modelSelect.appendChild(opt);
     }

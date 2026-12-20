@@ -118,7 +118,7 @@ registerLocale("ja", {
   "providers.reasoning.model": "別モデル",
   "providers.reasoning.none": "非対応",
   "providers.reasoning.unknown": "不明",
-  "providers.unregistered": "未登録のモデル",
+  "providers.unlisted_model": "提供元の一覧にない",  "providers.unregistered": "未登録のモデル",
   "providers.unregistered_hint": "ベンダーはこの ID を返しましたが、Lingua に情報がありません。下の値を埋めると、コンテキスト表示と思考設定が動きます。",
   "providers.metadata_note": "モデルごとに保存するのは能力情報だけです（コンテキスト長・最大出力・思考対応）。価格は保存しません。",
   "providers.models": "モデル",
